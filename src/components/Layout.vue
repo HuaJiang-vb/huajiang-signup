@@ -215,7 +215,7 @@ watch(isApprovalPending, async pending => {
                 <span class="drawer-icon"><img src="/images/ball.png" alt="" /></span>
                 <span>季打報名</span>
               </RouterLink>
-              <a class="drawer-link" href="https://www.youtube.com/@okayder" target="_blank" rel="noreferrer">
+              <a class="drawer-link" href="https://youtube.com/playlist?list=PLC9uHxBvG_Og" target="_blank" rel="noreferrer">
                 <span class="drawer-icon"><img src="/images/icon-video.png" alt="" /></span>
                 <span>打球影片</span>
               </a>

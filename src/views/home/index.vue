@@ -109,7 +109,7 @@ const utilityItems = [
   {
     label: '打球影片',
     imageSrc: imagesBaseUrl + 'icon-video.png',
-    href: 'https://www.youtube.com/@okayder',
+    href: 'https://youtube.com/playlist?list=PLC9uHxBvG_Og',
     external: true,
   },
   {
