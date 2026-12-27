@@ -71,6 +71,19 @@ to send POST requests with the `x-cron-secret` header. Configure the scheduler
 and provision the secret before deploying the protected functions. A missing
 secret disables the endpoints. Keep the secret out of job SQL and logs.
 
+`20261227010000_schedule_notification_jobs.sql` creates both pg_cron jobs:
+`notify-registration-open` runs every minute and `notify-activity-reminder`
+runs at minute 0 of every hour. Each job calls its Edge Function through
+`net.http_post` and reads the `x-cron-secret` header value from the Vault
+secret named `cron_secret` at run time. The function URL in that migration is
+this project's; replace it when reusing the schema in another project.
+
+LINE targets are Edge Function secrets. `LINE_CHANNEL_ACCESS_TOKEN_MAIN` and
+`LINE_GROUP_ID_MAIN` receive the registration-opening card.
+`LINE_CHANNEL_ACCESS_TOKEN_SUB` and `LINE_GROUP_ID_NOTIFY` receive activity
+reminders, pickup status summaries and leave notices. Both Messaging API
+channels must belong to the same LINE provider as the LINE Login channel.
+
 Scheduled deliveries use a unique event key, a two-minute work lease and a
 stable LINE retry key with at most four attempts. Registration-opening warnings
 expire at the opening time. Other pending messages expire 15 minutes after
