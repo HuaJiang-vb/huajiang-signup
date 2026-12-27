@@ -297,8 +297,13 @@ export const useLiffStore = defineStore('liff', () => {
     const value = newGender || null
     const lineToken = await getLineAccessToken()
     const ok = await updateMemberGender({ userId: userId.value, displayName: displayName.value, gender: value, lineAccessToken: lineToken })
-    if (ok) gender.value = value
-    else console.warn('updateGender error')
+    if (!ok) {
+      console.warn('updateGender error')
+      return
+    }
+    // 會員資料可能在這次更新才建立，重新同步以取得後端的核准狀態，再關閉性別提示。
+    await refreshMemberProfile()
+    gender.value = value
   }
 
   function login() {

@@ -14,8 +14,11 @@ under `supabase/migrations/`.
   - `registration-action`: LINE-verified registration changes and organizer
     registration administration.
   - `member-profile`: LINE-verified member sync and profile updates.
-- New members receive `approved_at = null`; `registration-action` rejects their
-  registration changes until an organizer approves them through `member-profile`.
+- Member approval is currently switched off: `members.approved_at` defaults to
+  `now()`, so new members are approved on creation. `registration-action` and the
+  registration RPCs still reject members whose `approved_at` is null, and an
+  organizer can still approve such a member through `member-profile`; dropping
+  the column default restores the review step.
   The organizer list and approval actions verify the LINE identity and role on
   every request.
 - `count_past_participations` is callable only by the service role. The browser
@@ -225,7 +228,7 @@ Fields used by the app:
 - `display_name text`
 - `picture_url text`
 - `gender text`
-- `approved_at timestamptz` — existing members were backfilled; null means pending administrator review
+- `approved_at timestamptz default now()` — null means pending administrator review; the default auto-approves new members while review is switched off
 - `created_at timestamptz`
 - `updated_at timestamptz`
 
@@ -238,6 +241,7 @@ Roles:
 ## Migration Index
 
 - `20261112160000_add_member_approval.sql`: marks existing members approved and leaves new accounts pending administrator review.
+- `20261227000000_auto_approve_new_members.sql`: switches review off by defaulting `approved_at` to `now()` and approving any pending members.
 
 - `20260520000000_lock_member_registration_writes.sql`: blocks direct anon
   writes to `members` and `registrations`.
