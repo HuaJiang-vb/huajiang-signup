@@ -1,0 +1,7 @@
+/* 全域樣式入口：依序載入 token、基礎規則、共用版型與共用元件。 */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/create-activity-form.css';
+@import './styles/motion.css';

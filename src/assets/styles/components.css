@@ -1,0 +1,182 @@
+/* 共用 UI 元件：跨頁對話框與其狀態。 */
+.shared-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-shared-dialog);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--overlay-40);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.shared-dialog-overlay.is-open {
+  pointer-events: auto;
+}
+
+.shared-dialog-overlay.is-open:not(.accessible-dialog-enter-from) {
+  opacity: 1;
+}
+
+.shared-dialog {
+  width: min(100%, 318px);
+  padding: 28px 22px 22px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 22px 52px rgba(16, 24, 64, 0.2);
+  text-align: center;
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.24s ease;
+}
+
+.shared-dialog-overlay.is-open:not(.accessible-dialog-enter-from) .shared-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.shared-dialog-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.shared-dialog-copy {
+  margin: 12px 0 24px;
+  color: var(--neutral-700);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.shared-dialog-button {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  background: var(--primary-600);
+  color: var(--neutral-0);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sliding-sheet-overlay {
+  position: fixed;
+  overflow: hidden;
+  left: 0;
+  right: 0;
+  margin: auto;
+  background: var(--overlay-40);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-overlay) ease;
+}
+
+.sliding-sheet-overlay.is-open {
+  pointer-events: auto;
+}
+
+.sliding-sheet-overlay.is-open:not(.accessible-dialog-enter-from) {
+  opacity: 1;
+}
+
+.sliding-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform var(--motion-sheet) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sliding-sheet-overlay.is-open:not(.accessible-dialog-enter-from) .sliding-sheet {
+  transform: translateY(0);
+}
+
+.bottom-sheet-overlay {
+  position: fixed;
+  overflow: hidden;
+  margin: auto;
+  display: none;
+  align-items: flex-end;
+  background: var(--overlay-40);
+}
+
+.bottom-sheet-overlay.is-open {
+  display: flex;
+}
+
+.bottom-sheet {
+  width: 100%;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--surface);
+}
+
+.season-cancel-overlay {
+  z-index: var(--layer-detail-dialog);
+}
+
+.season-cancel-sheet {
+  padding: 28px 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.season-cancel-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.36;
+}
+
+.season-cancel-copy {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: var(--neutral-700);
+  line-height: 1.6;
+}
+
+.season-cancel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.season-cancel-btn {
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.season-cancel-btn.is-muted {
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+}
+
+.season-cancel-btn.is-danger {
+  background: var(--danger-500);
+  color: var(--neutral-0);
+}
+
+.button-spinner {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: button-spin 0.8s linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

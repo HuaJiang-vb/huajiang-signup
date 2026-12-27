@@ -1,0 +1,91 @@
+<script setup>
+import { onMounted, ref } from 'vue'
+import GroupEventRow from '~/components/group-list/GroupEventRow.vue'
+import UiFeedback from '~/components/ui/UiFeedback.vue'
+import { listSeasonActivities } from '~/services/activityService'
+import { parseTaiwanDateTime } from '~/utils/taiwanDate'
+
+defineOptions({ name: 'SeasonsListPage' })
+
+const activities = ref([])
+const isLoading = ref(true)
+
+function formatSessionCount(sessionCount) {
+  return `共 ${sessionCount} 場`
+}
+
+function getRegistrationBadge(act) {
+  const now = new Date()
+
+  if (act.season_open_date) {
+    const openTime = act.season_open_time || '00:00'
+    const openDt = parseTaiwanDateTime(act.season_open_date, openTime)
+    if (now < openDt) return { label: '未開放', variant: 'muted' }
+  }
+
+  if (act.season_deadline_type === 'custom' && act.season_close_date) {
+    const closeTime = act.season_close_time || '23:59'
+    const closeDt = parseTaiwanDateTime(act.season_close_date, closeTime)
+    if (now > closeDt) return { label: '已截止', variant: 'ended' }
+  }
+
+  return { label: '報名中', variant: 'success' }
+}
+
+onMounted(async () => {
+  activities.value = await listSeasonActivities()
+  isLoading.value = false
+})
+</script>
+
+<template>
+  <main class="season-list-page">
+    <div class="page-header">
+      <h1 class="page-title">季打報名</h1>
+    </div>
+
+    <template v-if="!isLoading">
+      <div v-if="activities.length > 0" class="activity-list">
+        <GroupEventRow
+          v-for="act in activities"
+          :key="act.id"
+          :to="{ name: 'season', params: { id: act.id } }"
+          :title="act.title || '季打報名'"
+          :location="formatSessionCount(act.sessionCount)"
+          :badge="getRegistrationBadge(act).label"
+          :badge-variant="getRegistrationBadge(act).variant"
+          framed
+        />
+      </div>
+      <UiFeedback v-else kind="empty" message="目前沒有開放中的季打報名" />
+    </template>
+
+    <UiFeedback v-if="isLoading" kind="loading" message="載入中…" />
+  </main>
+</template>
+
+<style scoped>
+.season-list-page {
+  background: var(--surface);
+  height: 100%;
+  padding: 31px var(--page-inline-space) 0;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.36;
+  letter-spacing: 0.48px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.activity-list {
+  display: grid;
+  gap: 0;
+}
+</style>

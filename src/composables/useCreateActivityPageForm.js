@@ -1,0 +1,122 @@
+import { computed, reactive, ref, watch } from 'vue'
+import { createActivityFormDefaults, getActivityFormErrors } from '~/utils/activityForm'
+import { addTaiwanDays } from '~/utils/taiwanDate'
+import { SEASON_PLAN_LATE_QUARTER, SEASON_PLAN_QUARTER, seasonPlanDates, seasonPlanMonthRange } from '~/utils/seasonPlan'
+
+const capacityOptions = ['unlimited', ...Array.from({ length: 18 }, (_, index) => String(index + 1))]
+const dayBeforeOptions = Array.from({ length: 7 }, (_, index) => `前 ${index + 1} 天`)
+
+export function useCreateActivityPageForm({ isPopulatingForm }) {
+  const form = reactive(createActivityFormDefaults())
+  const selectedDates = ref([])
+  const seasonEnabled = ref(true)
+  const isSeasonDisabledNoteAlert = ref(false)
+  const errorFields = ref(new Set())
+
+  const isSeasonAvailabilityDisabled = computed(() => selectedDates.value.length > 0 && selectedDates.value.length < 4)
+  const quarterDates = computed(() => seasonPlanDates(SEASON_PLAN_QUARTER, selectedDates.value))
+  const lateQuarterDates = computed(() => seasonPlanDates(SEASON_PLAN_LATE_QUARTER, selectedDates.value))
+  const isLateQuarterAvailable = computed(() => lateQuarterDates.value.length > 0)
+  const lateQuarterRangeLabel = computed(() => seasonPlanMonthRange(lateQuarterDates.value))
+
+  // 後季沿用一季單價，只是場次不同。
+  function seasonFeeTotal(feePerSession, sessionCount) {
+    const base = Number(feePerSession || 0)
+    const ac = form.seasonIncludeAc ? Number(form.acFee || 0) : 0
+    return sessionCount > 0 ? String((base + ac) * sessionCount) : ''
+  }
+
+  const seasonFee = computed(() => seasonFeeTotal(form.seasonSingleFee, quarterDates.value.length))
+  const seasonFeeDigits = computed(() => Math.max(seasonFee.value.length, 1))
+  const lateSeasonFee = computed(() => seasonFeeTotal(form.seasonSingleFee, lateQuarterDates.value.length))
+
+  const halfYearFee = computed(() => seasonFeeTotal(form.halfYearSingleFee, selectedDates.value.length))
+  const halfYearFeeDigits = computed(() => Math.max(halfYearFee.value.length, 1))
+
+  watch(
+    () => form.activityStartTime,
+    startTime => {
+      if (isPopulatingForm.value || !startTime || form.activityEndTime) return
+      const [h, m] = startTime.split(':').map(Number)
+      const endH = (h + 3) % 24
+      form.activityEndTime = `${String(endH).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+      clearError('activityEndTime')
+    }
+  )
+
+  watch(selectedDates, dates => {
+    if (isPopulatingForm.value) return
+    clearError('activityDates')
+    isSeasonDisabledNoteAlert.value = false
+
+    if (dates.length > 0) {
+      form.seasonOpenDate = addTaiwanDays(dates[0], -30)
+      clearError('seasonOpenDate')
+    }
+
+    if (lateQuarterDates.value.length > 0) {
+      form.seasonLateOpenDate = addTaiwanDays(lateQuarterDates.value[0], -30)
+      clearError('seasonLateOpenDate')
+    } else {
+      form.seasonLateEnabled = false
+    }
+
+    if (isSeasonAvailabilityDisabled.value) {
+      seasonEnabled.value = false
+    }
+  })
+
+  function toggleSeason() {
+    if (isSeasonAvailabilityDisabled.value) {
+      isSeasonDisabledNoteAlert.value = true
+      return
+    }
+    seasonEnabled.value = !seasonEnabled.value
+  }
+
+  function toggleLateSeason() {
+    if (!isLateQuarterAvailable.value) return
+    form.seasonLateEnabled = !form.seasonLateEnabled
+  }
+
+  function setChoice(field, value) {
+    form[field] = value
+    clearError(field)
+  }
+
+  function isError(field) {
+    return errorFields.value.has(field)
+  }
+
+  function clearError(field) {
+    errorFields.value.delete(field)
+  }
+
+  function validateForm() {
+    errorFields.value = getActivityFormErrors(form, selectedDates.value, seasonEnabled.value)
+    return errorFields.value.size === 0
+  }
+
+  return {
+    form,
+    selectedDates,
+    seasonEnabled,
+    isSeasonDisabledNoteAlert,
+    capacityOptions,
+    dayBeforeOptions,
+    isSeasonAvailabilityDisabled,
+    seasonFee,
+    seasonFeeDigits,
+    lateSeasonFee,
+    isLateQuarterAvailable,
+    lateQuarterRangeLabel,
+    halfYearFee,
+    halfYearFeeDigits,
+    toggleSeason,
+    toggleLateSeason,
+    setChoice,
+    isError,
+    clearError,
+    validateForm,
+  }
+}
