@@ -10,9 +10,9 @@ function formatTime(time: string | null): string {
 
 const NOTIFICATION_TYPE_LABELS = { season: '季打', 'late-season': '後季', pickup: '臨打' } as const
 
-const DEFAULT_HERO_URL = 'https://huajiang-vb.github.io/huajiang-signup/images/thumbnail.jpg?v=2'
-const DEFAULT_ACCENT_COLOR = '#1bc4bf'
-const DEFAULT_BUTTON_COLOR = '#222222'
+const DEFAULT_HERO_URL = 'https://huajiang-vb.github.io/huajiang-signup/images/thumbnail.jpg?v=3'
+const DEFAULT_ACCENT_COLOR = '#71b35b'
+const DEFAULT_BUTTON_COLOR = '#71b35b'
 
 type CardOverride = {
   heroUrl?: string
