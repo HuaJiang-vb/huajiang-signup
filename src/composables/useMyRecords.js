@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { listMyRecordSources, PARTICIPATION_COUNT_START_DATE } from '~/services/registrationService'
 import { useLiffStore } from '~/stores/liff'
-import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff, seasonFeePerSession } from '~/utils/seasonPlan'
+import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff, seasonLeaveRefundAmount } from '~/utils/seasonPlan'
 import { isAcOnForDate } from '../../supabase/functions/_shared/ac-months.ts'
 import { formatTaiwanMonthDay, getTaiwanDateString, getTaiwanWeekday, parseTaiwanDateTime } from '~/utils/taiwanDate'
 
@@ -119,7 +119,6 @@ export function useMyRecords() {
         const activity = activitiesById.value.get(registration.season_id)
         const schedule = schedulesBySeasonId.value.get(registration.season_id)
         const plan = normalizeSeasonPlan(registration.season_plan)
-        const feePerSession = Number(seasonFeePerSession(plan, activity)) || 0
         // 只退方案涵蓋的場次，例如一季方案不會有後三個月的退費。
         const leaveDates = [...(leaveDatesByRegistrationId.value.get(registration.id) || [])].filter(date => seasonPlanCoversDateAtCutoff(plan, date, schedule?.cutoff)).sort()
 
@@ -141,7 +140,7 @@ export function useMyRecords() {
             key: `${registration.id}:${quarter.key}`,
             label: quarter.label,
             leaveCount: quarter.dates.length,
-            refundAmount: quarter.dates.length * feePerSession,
+            refundAmount: seasonLeaveRefundAmount(plan, activity, quarter.dates),
             formattedDates: quarter.dates.map(formatTaiwanMonthDay),
           })),
         }

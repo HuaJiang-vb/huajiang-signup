@@ -67,18 +67,34 @@ function confirm() {
         :disabled="!planOption.selectable"
         @click="selectedPlan = planOption.plan"
       >
-        <div class="plan-card-radio" :class="{ 'is-on': selectedPlan === planOption.plan }" aria-hidden="true"></div>
-        <div class="plan-card-body">
-          <p class="plan-card-name">
-            {{ planOption.name }}
-            <span v-if="planOption.unselectableReason" class="plan-card-tag">{{ planOption.unselectableReason }}</span>
-          </p>
-          <p class="plan-card-meta">{{ planOption.dateRange }}・{{ planOption.count }} 次</p>
-          <p class="plan-card-fee">${{ planOption.feePerSession.toLocaleString() }} / 次</p>
+        <div class="plan-card-head">
+          <div class="plan-card-radio" :class="{ 'is-on': selectedPlan === planOption.plan }" aria-hidden="true"></div>
+          <div class="plan-card-body">
+            <p class="plan-card-name">
+              {{ planOption.name }}
+              <span v-if="planOption.unselectableReason" class="plan-card-tag">{{ planOption.unselectableReason }}</span>
+            </p>
+            <p class="plan-card-meta">{{ planOption.dateRange }}・{{ planOption.count }} 次</p>
+            <p v-if="!planOption.acCount" class="plan-card-fee">${{ planOption.feePerSession.toLocaleString() }} / 次</p>
+          </div>
+          <div class="plan-card-total">
+            <p class="plan-card-price">${{ planOption.total.toLocaleString() }}</p>
+            <p class="plan-card-unit">/人</p>
+          </div>
         </div>
-        <div class="plan-card-total">
-          <p class="plan-card-price">${{ planOption.total.toLocaleString() }}</p>
-          <p class="plan-card-unit">/人</p>
+        <!-- 只有方案內有開冷氣的場次才列明細，讓人看得出總額含了哪幾個月的冷氣費。 -->
+        <div v-if="planOption.acCount" class="plan-card-breakdown">
+          <p class="plan-card-line">
+            <span>場地　${{ planOption.feePerSession.toLocaleString() }} × {{ planOption.count }} 次</span>
+            <span>${{ planOption.venueTotal.toLocaleString() }}</span>
+          </p>
+          <p class="plan-card-line">
+            <span>冷氣　${{ planOption.acFee.toLocaleString() }} × {{ planOption.acCount }} 次</span>
+            <span>${{ planOption.acTotal.toLocaleString() }}</span>
+          </p>
+          <p class="plan-card-ac-months">
+            <span v-for="month in planOption.acMonthLabels" :key="month" class="plan-card-ac-month">{{ month }} 開冷氣</span>
+          </p>
         </div>
       </button>
     </div>
@@ -121,9 +137,7 @@ function confirm() {
 
 .plan-card {
   width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  display: block;
   border: 1.5px solid #e3e6ef;
   border-radius: 12px;
   background: var(--neutral-0);
@@ -144,7 +158,8 @@ function confirm() {
 .plan-card.is-unselectable .plan-card-name,
 .plan-card.is-unselectable .plan-card-meta,
 .plan-card.is-unselectable .plan-card-fee,
-.plan-card.is-unselectable .plan-card-total {
+.plan-card.is-unselectable .plan-card-total,
+.plan-card.is-unselectable .plan-card-line {
   color: #9aa1b1;
 }
 
@@ -160,9 +175,57 @@ function confirm() {
 }
 
 .plan-card.is-selected {
-  border-color: var(--secondary-500);
+  border-color: var(--primary-600);
   border-width: 2px;
-  background: var(--secondary-100);
+  background: var(--primary-100);
+}
+
+.plan-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.plan-card-breakdown {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--neutral-300);
+}
+
+.plan-card.is-selected .plan-card-breakdown {
+  border-top-color: var(--primary-300);
+}
+
+.plan-card-line {
+  margin: 0;
+  padding: 2px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--neutral-600);
+}
+
+.plan-card-ac-months {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plan-card-ac-month {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-600);
+  color: var(--neutral-0);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.plan-card.is-unselectable .plan-card-ac-month {
+  background: var(--neutral-300);
 }
 
 .plan-card-radio {
@@ -181,8 +244,8 @@ function confirm() {
 }
 
 .plan-card-radio.is-on {
-  border-color: var(--secondary-500);
-  background: var(--secondary-500);
+  border-color: var(--primary-600);
+  background: var(--primary-600);
 }
 
 .plan-card-radio.is-on::after {

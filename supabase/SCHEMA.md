@@ -160,6 +160,11 @@ Air conditioning by month:
   sessions that fall in an AC month. `activity-admin` computes them with
   `calculateSeasonTotals`; `recalculate_season_totals(season_id)` applies the
   same rule in SQL after a month toggle.
+- Season leave refunds follow the season total: each leave date refunds the
+  per-session season fee, plus `ac_fee` when `season_include_ac` is true and
+  the date falls in an AC month. The amount is computed in the frontend by
+  `seasonLeaveRefundAmount` (`src/utils/seasonPlan.js`) for both the member
+  records page and the organizer refund page.
 - Pickup fee display, payment requirements (`paid_ac`) and reminder messages
   use the AC state of the session's own month.
 
@@ -405,6 +410,10 @@ Roles:
   cutoff to the first Friday 00:00 (Asia/Taipei) after the pickup open date;
   adds `pickup_second_guest_cutoff`, which `pickup_guest_invitation_limit`
   now uses instead of `pickup_guest_priority_cutoff`.
+- `20261227040000_add_season_include_ac_to_my_sources.sql`: adds
+  `season_include_ac` to the `activities` returned by
+  `get_my_registration_sources`, so the records page can refund the AC fee for
+  leave dates in an AC month.
 - `20261227020000_add_season_ac_months.sql`: adds `seasons.ac_months` (AC on/off
   per month), backfills it from `ac_enabled`, stores it in `write_activity_v5`,
   adds `set_season_ac_month_v1` and `recalculate_season_totals`, and returns

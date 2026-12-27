@@ -6,7 +6,7 @@ import UiSegmentedControl from '~/components/ui/UiSegmentedControl.vue'
 import { getActivity } from '~/services/activityService'
 import { listSeasonRegistrations } from '~/services/registrationService'
 import { useLiffStore } from '~/stores/liff'
-import { normalizeSeasonPlan, seasonFeePerSession, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff } from '~/utils/seasonPlan'
+import { normalizeSeasonPlan, seasonLeaveRefundAmount, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff } from '~/utils/seasonPlan'
 import { formatTaiwanMonthDay } from '~/utils/taiwanDate'
 
 const route = useRoute()
@@ -54,13 +54,12 @@ const membersWithLeave = computed(() => {
     })
     if (!leaveDates.length) continue
 
-    const fee = seasonFeePerSession(plan, activity.value)
     const formattedDates = leaveDates.sort().map(formatTaiwanMonthDay)
     members.push({
       userId: registration.user_id,
       displayName: registration.display_name || '—',
       leaveCount: leaveDates.length,
-      refundAmount: leaveDates.length * (fee ?? 0),
+      refundAmount: seasonLeaveRefundAmount(plan, activity.value, leaveDates),
       formattedDates,
     })
   }
