@@ -131,7 +131,7 @@ async function confirmGender() {
 
 .gender-option-btn.is-selected {
   border-color: var(--primary-700);
-  background: #eef1ff;
+  background: var(--primary-100);
   color: var(--primary-700);
 }
 

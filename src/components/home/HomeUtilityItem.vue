@@ -81,7 +81,7 @@ const linkAttrs = computed(() => {
   position: absolute;
   inset: 6px;
   border-radius: 999px;
-  background: #bac5ff;
+  background: var(--primary-300);
 }
 
 .utility-item.warm .utility-icon::before {
@@ -94,13 +94,13 @@ const linkAttrs = computed(() => {
   width: 58px;
   height: 58px;
   object-fit: contain;
-  filter: drop-shadow(3.995px 3.995px 15.279px rgba(87, 104, 255, 0.6));
+  filter: drop-shadow(3.995px 3.995px 15.279px rgba(95, 163, 76, 0.5));
 }
 
 .utility-item.warm .utility-icon img {
   width: 58px;
   height: 58px;
-  filter: drop-shadow(3.995px 3.995px 15.279px rgba(148, 77, 27, 0.5));
+  filter: drop-shadow(3.995px 3.995px 15.279px rgba(150, 110, 30, 0.45));
 }
 
 .utility-item span {

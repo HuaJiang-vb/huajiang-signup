@@ -99,7 +99,7 @@ const linkAttrs = computed(() => {
   width: 72px;
   height: 87px;
   object-fit: contain;
-  filter: drop-shadow(3.995px 3.995px 15.279px rgba(16, 24, 67, 0.45));
+  filter: drop-shadow(3.995px 3.995px 15.279px rgba(28, 62, 20, 0.4));
 }
 
 .info-card:not([href]):not([to]) {

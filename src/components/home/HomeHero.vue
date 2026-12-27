@@ -70,7 +70,7 @@ defineProps({
   width: 210px;
   height: 224px;
   object-fit: contain;
-  filter: drop-shadow(-8px 9px 22.9px rgba(16, 24, 67, 0.45));
+  filter: drop-shadow(-8px 9px 22.9px rgba(28, 62, 20, 0.4));
 }
 
 .hero-copy {
@@ -107,6 +107,6 @@ defineProps({
   color: var(--accent-700);
   font-size: 16px;
   font-weight: 500;
-  box-shadow: 1px 7px 21.3px rgba(27, 17, 75, 0.45);
+  box-shadow: 1px 7px 21.3px rgba(28, 62, 20, 0.35);
 }
 </style>

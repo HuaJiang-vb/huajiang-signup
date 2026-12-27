@@ -207,7 +207,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 <style scoped>
 .active-activity-page {
   height: 100%;
-  background: linear-gradient(180deg, #5768ff 0%, #6373ff 7%, #7d8af9 13%, #c1c6f1 20%, #e8e9f5 27%, #fff 35%, #fff 100%);
+  background: linear-gradient(180deg, #6db458 0%, #79bb65 7%, #8fc77e 13%, #c4e2b9 20%, #e6f2e1 27%, #fff 35%, #fff 100%);
 }
 
 .activity-stale-notice {
@@ -421,7 +421,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   width: 100%;
   min-height: 57px;
   border-radius: 12px;
-  background: #1bc4bf;
+  background: var(--secondary-500);
   color: #fff;
   font-size: 17px;
   font-weight: 500;
@@ -508,7 +508,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #e8e9f5 0%, #fff 40%, #fff 100%);
+  background: linear-gradient(180deg, var(--primary-200) 0%, #fff 40%, #fff 100%);
   padding: 32px 24px;
 }
 
@@ -542,7 +542,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   width: 100%;
   min-height: 48px;
   border-radius: 12px;
-  background: #5768ff;
+  background: var(--primary-700);
   color: #fff;
   font-size: 16px;
   font-weight: 600;
@@ -592,25 +592,25 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 }
 
 .admin-mode-toggle.is-active .admin-mode-dot {
-  background: #1bc4bf;
+  background: var(--secondary-500);
 }
 
 .nav.is-scrolled .admin-mode-toggle {
-  border-color: rgba(87, 104, 255, 0.35);
-  color: #5768ff;
+  border-color: color-mix(in srgb, var(--primary-700) 35%, transparent);
+  color: var(--primary-700);
 }
 
 .nav.is-scrolled .admin-mode-toggle.is-active {
-  background: rgba(87, 104, 255, 0.08);
-  border-color: rgba(87, 104, 255, 0.6);
-  color: #5768ff;
+  background: color-mix(in srgb, var(--primary-700) 8%, transparent);
+  border-color: color-mix(in srgb, var(--primary-700) 60%, transparent);
+  color: var(--primary-700);
 }
 
 .nav.is-scrolled .admin-mode-dot {
-  background: rgba(87, 104, 255, 0.3);
+  background: color-mix(in srgb, var(--primary-700) 30%, transparent);
 }
 
 .nav.is-scrolled .admin-mode-toggle.is-active .admin-mode-dot {
-  background: #1bc4bf;
+  background: var(--secondary-500);
 }
 </style>

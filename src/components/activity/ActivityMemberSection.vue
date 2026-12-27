@@ -195,7 +195,7 @@ function handleRemove(member, index) {
   background: var(--primary-700);
   color: var(--neutral-0);
   font-weight: 600;
-  box-shadow: 0 10px 20px rgba(87, 104, 255, 0.22);
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--primary-700) 24%, transparent);
 }
 
 /* 季打頁沿用標題區漸層中段的橘色 */
@@ -248,7 +248,7 @@ function handleRemove(member, index) {
   place-items: center;
   flex: 0 0 auto;
   overflow: hidden;
-  background: linear-gradient(135deg, #8aa0ff 0%, var(--primary-700) 100%);
+  background: linear-gradient(135deg, var(--primary-300) 0%, var(--primary-700) 100%);
   color: var(--neutral-0);
   font-size: 14px;
   font-weight: 700;
@@ -293,7 +293,7 @@ function handleRemove(member, index) {
 
 .activity-member-status.is-priority {
   background: var(--secondary-100);
-  color: #0e8f8b;
+  color: #a67a1f;
 }
 
 .season-plan-tag {
@@ -307,7 +307,7 @@ function handleRemove(member, index) {
 }
 
 .season-plan-tag.is-quarter {
-  background: #eef0ff;
+  background: var(--primary-100);
   color: var(--primary-700);
 }
 
@@ -442,8 +442,8 @@ function handleRemove(member, index) {
 }
 
 .pay-check-box.is-checked {
-  background: #1bc4bf;
-  border-color: #1bc4bf;
+  background: var(--primary-700);
+  border-color: var(--primary-700);
 }
 
 .pay-check-box svg {

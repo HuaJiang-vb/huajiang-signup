@@ -357,7 +357,7 @@ function confirmLateSeasonDeadline(field) {
 
 .auto-note {
   margin: 0;
-  color: var(--secondary-500);
+  color: var(--secondary-600);
   font-size: 13px;
   line-height: 1.35;
   font-weight: 400;
@@ -396,9 +396,9 @@ function confirmLateSeasonDeadline(field) {
   height: 20px;
   display: grid;
   place-items: center;
-  border: 1.5px solid #1bc4bf;
+  border: 1.5px solid var(--secondary-500);
   border-radius: 4px;
-  background: #1bc4bf;
+  background: var(--secondary-500);
   color: #fff;
   flex: 0 0 auto;
   transition:

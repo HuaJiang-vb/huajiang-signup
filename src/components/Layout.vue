@@ -314,7 +314,7 @@ watch(isApprovalPending, async pending => {
 .layout {
   height: 100vh;
   height: 100dvh;
-  box-shadow: 0 24px 60px rgba(71, 82, 163, 0.18);
+  box-shadow: 0 24px 60px rgba(60, 100, 45, 0.16);
   background: var(--surface);
   -webkit-overflow-scrolling: touch;
   overflow-x: hidden;
@@ -463,12 +463,15 @@ watch(isApprovalPending, async pending => {
 }
 
 .nav.is-scrolled .brand {
-  background-image: url('/images/logo-purple.svg');
+  /* 以白色 logo 當遮罩，上主色。 */
+  background: var(--primary-700);
+  -webkit-mask: url('/images/logo-white.svg') center / contain no-repeat;
+  mask: url('/images/logo-white.svg') center / contain no-repeat;
   filter: none;
 }
 
 .nav.is-scrolled .menu-btn svg {
-  filter: var(--brand-purple-filter);
+  color: var(--primary-700);
 }
 
 .drawer-link.is-pending {
@@ -620,8 +623,8 @@ watch(isApprovalPending, async pending => {
 }
 
 .drawer-role.is-engineer {
-  border-color: rgba(87, 104, 255, 0.25);
-  background: rgba(168, 177, 244, 0.15);
+  border-color: color-mix(in srgb, var(--primary-700) 28%, transparent);
+  background: color-mix(in srgb, var(--primary-300) 22%, transparent);
   color: var(--primary-700);
 }
 
@@ -632,9 +635,9 @@ watch(isApprovalPending, async pending => {
 }
 
 .drawer-role.is-season {
-  border-color: rgba(27, 196, 191, 0.3);
-  background: rgba(27, 196, 191, 0.08);
-  color: #0e9b97;
+  border-color: color-mix(in srgb, var(--secondary-600) 35%, transparent);
+  background: var(--secondary-100);
+  color: #a67a1f;
 }
 
 .drawer-close {
@@ -698,7 +701,7 @@ watch(isApprovalPending, async pending => {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  background: #a8b1f4;
+  background: var(--primary-300);
   color: var(--muted-soft);
   overflow: hidden;
 }

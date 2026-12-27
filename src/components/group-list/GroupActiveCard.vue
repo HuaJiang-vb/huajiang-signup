@@ -53,7 +53,7 @@ defineProps({
   gap: 12px;
   padding: 12px;
   border-radius: 12px;
-  background: rgba(239, 241, 254, 0.8);
+  background: color-mix(in srgb, var(--primary-200) 80%, transparent);
   text-decoration: none;
 }
 

@@ -162,7 +162,7 @@ function confirm() {
 .plan-card.is-selected {
   border-color: var(--secondary-500);
   border-width: 2px;
-  background: #f0fdfb;
+  background: var(--secondary-100);
 }
 
 .plan-card-radio {
@@ -217,7 +217,7 @@ function confirm() {
   margin: 5px 0 0;
   font-size: 12px;
   line-height: 1.35;
-  color: var(--secondary-500);
+  color: var(--secondary-600);
 }
 
 .plan-card-total {

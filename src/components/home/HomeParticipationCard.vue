@@ -87,7 +87,7 @@ const iconBurn = import.meta.env.BASE_URL + 'images/icon-burn.png'
   margin: 0;
   font-size: 10px;
   font-weight: 400;
-  color: #6373fd;
+  color: var(--primary-700);
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -106,7 +106,7 @@ const iconBurn = import.meta.env.BASE_URL + 'images/icon-burn.png'
 .bar-fill {
   height: 100%;
   border-radius: 25px;
-  background: linear-gradient(to left, #5768ff, #8894ff);
+  background: linear-gradient(to left, var(--primary-700), var(--primary-300));
   transition: width 0.4s ease;
 }
 

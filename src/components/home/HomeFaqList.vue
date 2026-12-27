@@ -67,7 +67,7 @@ function toggleFaq(index) {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: #f3f5ff;
+  background: var(--primary-100);
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -78,8 +78,8 @@ function toggleFaq(index) {
   content: '';
   width: 7px;
   height: 7px;
-  border-top: 2px solid #8e99ff;
-  border-right: 2px solid #8e99ff;
+  border-top: 2px solid var(--primary-500);
+  border-right: 2px solid var(--primary-500);
   transform: rotate(45deg);
   margin-left: -2px;
 }

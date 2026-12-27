@@ -338,7 +338,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   min-height: 70px;
   flex: 0 0 auto;
   border-radius: 9px;
-  background: rgba(220, 245, 245, 0.7);
+  background: var(--secondary-100);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -364,7 +364,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   font-size: 32px;
   line-height: 1.25;
   font-weight: 700;
-  color: #17acba;
+  color: var(--secondary-600);
 }
 
 .summary-vacancy--orange .summary-vacancy-value {
@@ -387,7 +387,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
 .summary-view-dates-btn {
   font-size: 13px;
   line-height: 1.35;
-  color: var(--secondary-500);
+  color: var(--secondary-600);
   font-weight: 500;
   background: none;
   border: none;
@@ -510,7 +510,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
 .ac-option.is-selected {
   color: var(--primary-700);
   font-weight: 600;
-  background: #eef1ff;
+  background: var(--primary-100);
 }
 
 .ac-option:active {

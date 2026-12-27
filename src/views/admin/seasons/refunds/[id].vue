@@ -189,7 +189,7 @@ onMounted(loadRefundDetail)
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #a8b1f4;
+  background: var(--primary-300);
   color: #fff;
   display: grid;
   place-items: center;

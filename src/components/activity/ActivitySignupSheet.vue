@@ -215,7 +215,7 @@ defineExpose({
   margin-top: 2px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: #f7f8fe;
+  background: var(--primary-100);
   color: var(--primary-700);
   font-size: 13px;
   line-height: 1.4;

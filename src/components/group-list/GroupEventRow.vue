@@ -117,7 +117,7 @@ defineProps({
 
 .badge-success {
   background: var(--secondary-100);
-  color: var(--secondary-600);
+  color: #a67a1f;
 }
 
 .badge-muted {
