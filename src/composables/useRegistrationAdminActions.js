@@ -1,5 +1,6 @@
 import { reactive, ref } from 'vue'
 import { invokeRegistrationAction } from '~/services/registrationService'
+import { acMonthOf } from '../../supabase/functions/_shared/ac-months.ts'
 
 export function useRegistrationAdminActions({
   liffStore,
@@ -85,9 +86,11 @@ export function useRegistrationAdminActions({
 
   async function updateAcEnabled(enabled) {
     const activityId = getActivityId() || activityData.value?.id
-    if (!activityId) return
+    // 冷氣以月為單位：切換的是這個場次所在的月份。
+    const month = acMonthOf(getActivityDate())
+    if (!activityId || !month) return
     try {
-      await applyAcUpdate(enabled, () => invokeRegistrationAction(liffStore, { action: 'admin-update-ac', activityId, enabled }))
+      await applyAcUpdate(enabled, () => invokeRegistrationAction(liffStore, { action: 'admin-update-ac', activityId, month, enabled }))
     } catch {
       setSuccessDialogOpen(true, {
         title: '冷氣設定更新失敗',

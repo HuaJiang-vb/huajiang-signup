@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { createActivityFormDefaults, getActivityFormErrors } from '~/utils/activityForm'
 import { addTaiwanDays } from '~/utils/taiwanDate'
 import { SEASON_PLAN_LATE_QUARTER, SEASON_PLAN_QUARTER, seasonPlanDates, seasonPlanMonthRange } from '~/utils/seasonPlan'
+import { acMonthsOfDates, isAcOnForDate } from '../../supabase/functions/_shared/ac-months.ts'
 
 const capacityOptions = ['unlimited', ...Array.from({ length: 18 }, (_, index) => String(index + 1))]
 const dayBeforeOptions = Array.from({ length: 7 }, (_, index) => `前 ${index + 1} 天`)
@@ -19,19 +20,33 @@ export function useCreateActivityPageForm({ isPopulatingForm }) {
   const isLateQuarterAvailable = computed(() => lateQuarterDates.value.length > 0)
   const lateQuarterRangeLabel = computed(() => seasonPlanMonthRange(lateQuarterDates.value))
 
-  // 後季沿用一季單價，只是場次不同。
-  function seasonFeeTotal(feePerSession, sessionCount) {
+  // 冷氣以月為單位：選項是活動日期涵蓋的月份，跨年時標示年份以免混淆。
+  const acMonthOptions = computed(() => {
+    const months = acMonthsOfDates(selectedDates.value)
+    const spansYears = new Set(months.map(month => month.slice(0, 4))).size > 1
+    return months.map(month => {
+      const [year, monthNumber] = month.split('-').map(Number)
+      return {
+        value: month,
+        label: spansYears ? `${year}/${monthNumber}月` : `${monthNumber}月`,
+        sessionCount: selectedDates.value.filter(date => date.startsWith(month)).length,
+        enabled: form.acMonths.includes(month),
+      }
+    })
+  })
+  const acSessionCount = computed(() => acMonthOptions.value.reduce((sum, option) => sum + (option.enabled ? option.sessionCount : 0), 0))
+
+  // 後季沿用一季單價，只是場次不同；冷氣費只計入開冷氣月份的場次。
+  function seasonFeeTotal(feePerSession, dates) {
+    if (!dates.length) return ''
     const base = Number(feePerSession || 0)
     const ac = form.seasonIncludeAc ? Number(form.acFee || 0) : 0
-    return sessionCount > 0 ? String((base + ac) * sessionCount) : ''
+    return String(dates.reduce((sum, date) => sum + base + (isAcOnForDate(form.acMonths, date) ? ac : 0), 0))
   }
 
-  const seasonFee = computed(() => seasonFeeTotal(form.seasonSingleFee, quarterDates.value.length))
+  const seasonFee = computed(() => seasonFeeTotal(form.seasonSingleFee, quarterDates.value))
   const seasonFeeDigits = computed(() => Math.max(seasonFee.value.length, 1))
-  const lateSeasonFee = computed(() => seasonFeeTotal(form.seasonSingleFee, lateQuarterDates.value.length))
-
-  const halfYearFee = computed(() => seasonFeeTotal(form.halfYearSingleFee, selectedDates.value.length))
-  const halfYearFeeDigits = computed(() => Math.max(halfYearFee.value.length, 1))
+  const lateSeasonFee = computed(() => seasonFeeTotal(form.seasonSingleFee, lateQuarterDates.value))
 
   watch(
     () => form.activityStartTime,
@@ -74,6 +89,14 @@ export function useCreateActivityPageForm({ isPopulatingForm }) {
     seasonEnabled.value = !seasonEnabled.value
   }
 
+  function toggleAcMonth(month) {
+    form.acMonths = form.acMonths.includes(month) ? form.acMonths.filter(value => value !== month) : [...form.acMonths, month].sort()
+  }
+
+  function setAllAcMonths(enabled) {
+    form.acMonths = enabled ? acMonthOptions.value.map(option => option.value) : []
+  }
+
   function toggleLateSeason() {
     if (!isLateQuarterAvailable.value) return
     form.seasonLateEnabled = !form.seasonLateEnabled
@@ -110,8 +133,10 @@ export function useCreateActivityPageForm({ isPopulatingForm }) {
     lateSeasonFee,
     isLateQuarterAvailable,
     lateQuarterRangeLabel,
-    halfYearFee,
-    halfYearFeeDigits,
+    acMonthOptions,
+    acSessionCount,
+    toggleAcMonth,
+    setAllAcMonths,
     toggleSeason,
     toggleLateSeason,
     setChoice,

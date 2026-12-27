@@ -63,7 +63,7 @@ export type RegistrationDatabase = {
         p_guests: Guest[]
       }, boolean>
       cancel_season_registration_action_v1: Rpc<{ p_season_id: ActivityId; p_member_id: string; p_plan: string | null }, undefined>
-      set_activity_ac_enabled_v1: Rpc<{ p_activity_id: ActivityId; p_organizer_user_id: string; p_enabled: boolean }, undefined>
+      set_season_ac_month_v1: Rpc<{ p_season_id: ActivityId; p_organizer_user_id: string; p_month: string; p_enabled: boolean }, undefined>
     }
   }
 }

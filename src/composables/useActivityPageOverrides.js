@@ -2,7 +2,8 @@ import { computed, shallowReactive } from 'vue'
 
 const AC_TARGET = Symbol('air conditioning')
 
-export function useActivityPageOverrides({ getKey, getRevision, refresh }) {
+// readAcEnabled 從頁面資料推得目前場次是否開冷氣，用來確認樂觀更新已被伺服器資料追上。
+export function useActivityPageOverrides({ getKey, getRevision, refresh, readAcEnabled = activity => activity?.ac_enabled }) {
   const patches = shallowReactive(new Map())
 
   function setPatch(target, field, patch) {
@@ -50,7 +51,7 @@ export function useActivityPageOverrides({ getKey, getRevision, refresh }) {
       const item = returned.get(target)
       for (const [field, patch] of Object.entries(fields)) {
         if (patch.revision == null || patch.revision >= revision) continue
-        const value = target === AC_TARGET ? item?.[field] : (item?.[field] ?? false)
+        const value = target === AC_TARGET ? readAcEnabled(item) : (item?.[field] ?? false)
         if (target !== AC_TARGET || !item || value === patch.value) setPatch(target, field, null)
       }
     }

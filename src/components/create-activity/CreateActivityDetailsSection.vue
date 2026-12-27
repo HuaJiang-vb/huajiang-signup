@@ -10,6 +10,15 @@ defineProps({
     type: Object,
     required: true,
   },
+  // 活動日期涵蓋的月份：{ value: 'YYYY-MM', label, sessionCount, enabled }
+  acMonthOptions: {
+    type: Array,
+    required: true,
+  },
+  acSessionCount: {
+    type: Number,
+    required: true,
+  },
   isError: {
     type: Function,
     required: true,
@@ -17,7 +26,7 @@ defineProps({
 })
 
 const selectedDates = defineModel('selectedDates', { type: Array, required: true })
-const emit = defineEmits(['clear-error'])
+const emit = defineEmits(['clear-error', 'toggle-ac-month', 'set-all-ac-months'])
 
 function getTextFieldError(value, maxLength, requiredMessage, maxLengthMessage) {
   return value.length > maxLength ? maxLengthMessage : requiredMessage
@@ -83,17 +92,36 @@ function getTextFieldError(value, maxLength, requiredMessage, maxLengthMessage) 
       <p class="field-label">單次收費</p>
       <div class="fee-grid">
         <UiMoneyField v-model="form.seasonSingleFee" id="season-single-fee" name="seasonSingleFee" label="季打" :invalid="isError('seasonSingleFee')" @input="emit('clear-error', 'seasonSingleFee')" />
-        <UiMoneyField
-          v-model="form.halfYearSingleFee"
-          id="half-year-single-fee"
-          name="halfYearSingleFee"
-          label="半年打"
-          :invalid="isError('halfYearSingleFee')"
-          @input="emit('clear-error', 'halfYearSingleFee')"
-        />
         <UiMoneyField v-model="form.pickupSingleFee" id="pickup-single-fee" name="pickupSingleFee" label="臨打" :invalid="isError('pickupSingleFee')" @input="emit('clear-error', 'pickupSingleFee')" />
         <UiMoneyField v-model="form.acFee" id="ac-fee" name="acFee" label="冷氣" :invalid="isError('acFee')" @input="emit('clear-error', 'acFee')" />
       </div>
+    </div>
+
+    <div class="field">
+      <div class="ac-month-header">
+        <p id="ac-months-label" class="field-label">冷氣開放月份</p>
+        <div v-if="acMonthOptions.length > 1" class="ac-month-bulk">
+          <button class="ac-month-bulk-button" type="button" @click="emit('set-all-ac-months', true)">全開</button>
+          <span aria-hidden="true">｜</span>
+          <button class="ac-month-bulk-button" type="button" @click="emit('set-all-ac-months', false)">全關</button>
+        </div>
+      </div>
+      <div v-if="acMonthOptions.length" class="ac-month-grid" role="group" aria-labelledby="ac-months-label">
+        <button
+          v-for="option in acMonthOptions"
+          :key="option.value"
+          class="ac-month-chip"
+          :class="{ 'is-on': option.enabled }"
+          type="button"
+          :aria-pressed="String(option.enabled)"
+          @click="emit('toggle-ac-month', option.value)"
+        >
+          <span class="ac-month-name">{{ option.label }}</span>
+          <span class="ac-month-state">{{ option.enabled ? '開冷氣' : '不開' }}・{{ option.sessionCount }} 場</span>
+        </button>
+      </div>
+      <p v-if="acMonthOptions.length" class="field-limit">點選月份切換；{{ acSessionCount > 0 ? `共 ${acSessionCount} 場開冷氣並加收冷氣費` : '目前每個月都不開冷氣、不收冷氣費' }}</p>
+      <p v-else class="field-limit">請先選擇日期，再設定各月份是否開冷氣</p>
     </div>
 
     <label class="field">
@@ -116,5 +144,68 @@ function getTextFieldError(value, maxLength, requiredMessage, maxLengthMessage) 
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.ac-month-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ac-month-bulk {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--neutral-300);
+  font-size: 13px;
+}
+
+.ac-month-bulk-button {
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--secondary-600);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ac-month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ac-month-chip {
+  min-height: 56px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.ac-month-chip.is-on {
+  border-color: var(--secondary-500);
+  background: var(--secondary-500);
+  color: #fff;
+}
+
+.ac-month-name {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.ac-month-state {
+  font-size: 12px;
+  line-height: 1.3;
 }
 </style>

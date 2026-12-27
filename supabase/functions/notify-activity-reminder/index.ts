@@ -4,6 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { fetchRegistrationGuests, fetchSeasonRegistrationDateStatuses } from '../_shared/normalized-collection-data.ts'
 import { pickupGuestPriorityCutoff, sortPickupParticipants } from '../_shared/pickup-priority.ts'
 import { getTaiwanDateAndHour } from '../_shared/taiwan-date.ts'
+import { isAcOnForDate } from '../_shared/ac-months.ts'
 import { seasonPlanCoversDate } from '../_shared/season-plan.ts'
 import { deliverNotifications, enqueueNotification, LinePushError, pushScheduledMessage } from '../_shared/scheduled-notifications.ts'
 
@@ -258,7 +259,10 @@ serve(async req => {
           orgParts.push(`{${key}}`)
         }
         const baseFee = activity.pickup_fee_per_session ?? 0
-        const fee = baseFee + (activity.ac_enabled ? (activity.ac_fee ?? 0) : 0) || null
+        // 冷氣以月為單位：這一場所在月份有開冷氣才加計冷氣費。
+        const { data: seasonAc, error: acErr } = await supabase.from('seasons').select('ac_months').eq('id', activity.season_id).maybeSingle()
+        if (acErr) throw acErr
+        const fee = baseFee + (isAcOnForDate(seasonAc?.ac_months, targetDate) ? (activity.ac_fee ?? 0) : 0) || null
         const feeStr = fee ? ` $${fee}💰` : ''
         const footer = `請儘量提早5～10分鐘進場熱身\n臨打費用請轉給 ${orgParts.join('、') || '管理員'}${feeStr}`
 

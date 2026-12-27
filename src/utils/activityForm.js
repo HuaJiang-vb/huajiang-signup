@@ -1,4 +1,5 @@
 import { INPUT_LIMITS } from '~/config/inputLimits'
+import { normalizeAcMonths } from '../../supabase/functions/_shared/ac-months.ts'
 
 function toTimeInputValue(value) {
   return value ? value.slice(0, 5) : ''
@@ -13,9 +14,10 @@ export function createActivityFormDefaults() {
     activityStartTime: '',
     activityEndTime: '',
     seasonSingleFee: '',
-    halfYearSingleFee: '',
     pickupSingleFee: '',
     acFee: '',
+    // 開冷氣的月份（YYYY-MM）；未列入的月份不開冷氣、不收冷氣費。
+    acMonths: [],
     singleCapacity: '18',
     seasonIncludeAc: true,
     seasonCapacity: 'unlimited',
@@ -48,9 +50,9 @@ export function populateActivityForm(form, activity) {
   form.activityStartTime = toTimeInputValue(activity.start_time)
   form.activityEndTime = toTimeInputValue(activity.end_time)
   form.seasonSingleFee = String(activity.season_fee_per_session ?? '')
-  form.halfYearSingleFee = String(activity.season_half_year_fee_per_session ?? '')
   form.pickupSingleFee = String(activity.pickup_fee_per_session ?? '')
   form.acFee = String(activity.ac_fee ?? '')
+  form.acMonths = Array.isArray(activity.ac_months) ? [...activity.ac_months] : []
   form.singleCapacity = String(activity.single_capacity ?? '18')
   form.seasonIncludeAc = activity.season_include_ac ?? true
   form.seasonCapacity = activity.season_capacity || 'unlimited'
@@ -90,7 +92,6 @@ export function getActivityFormErrors(form, selectedDates, seasonEnabled) {
     { field: 'activityStartTime', ok: form.activityStartTime !== '' },
     { field: 'activityEndTime', ok: form.activityEndTime !== '' },
     { field: 'seasonSingleFee', ok: String(form.seasonSingleFee).trim() !== '' },
-    { field: 'halfYearSingleFee', ok: String(form.halfYearSingleFee).trim() !== '' },
     { field: 'pickupSingleFee', ok: String(form.pickupSingleFee).trim() !== '' },
     { field: 'acFee', ok: String(form.acFee).trim() !== '' },
     { field: 'singleCapacity', ok: String(form.singleCapacity).trim() !== '' },
@@ -134,9 +135,9 @@ export function buildActivityPayload(form, selectedDates, seasonEnabled) {
     start_time: form.activityStartTime || null,
     end_time: form.activityEndTime || null,
     season_fee_per_session: Number(form.seasonSingleFee) || 0,
-    season_half_year_fee_per_session: Number(form.halfYearSingleFee) || 0,
     pickup_fee_per_session: Number(form.pickupSingleFee) || 0,
     ac_fee: Number(form.acFee) || 0,
+    ac_months: normalizeAcMonths(form.acMonths, selectedDates),
     single_capacity: Number(form.singleCapacity) || 18,
     season_enabled: seasonEnabled,
     season_include_ac: form.seasonIncludeAc,

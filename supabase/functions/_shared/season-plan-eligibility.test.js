@@ -28,14 +28,14 @@ test('quarter is selectable while late quarter waits until the day after the fir
 test('registered and overlapping plans have distinct reasons before time restrictions', () => {
   const plans = evaluateSeasonPlans(activity, dates, ['quarter'], new Date('2026-10-03T12:00:00+08:00'))
   assert.equal(plans.find(plan => plan.plan === 'quarter').reason, 'already_registered')
-  assert.equal(plans.find(plan => plan.plan === 'half-year').reason, 'season_plan_overlap')
+  assert.equal(plans.find(plan => plan.plan === 'half-year').reason, 'season_plan_unavailable')
   assert.equal(plans.find(plan => plan.plan === 'late-quarter').reason, 'registration_closed')
 })
 
 test('closed, started, unopened and unavailable plans expose the expected reasons', () => {
   const closed = evaluateSeasonPlans(activity, dates, [], new Date('2026-08-01T00:00:00+08:00'))
   assert.equal(closed.find(plan => plan.plan === 'quarter').reason, 'registration_closed')
-  assert.equal(closed.find(plan => plan.plan === 'half-year').reason, 'registration_closed')
+  assert.equal(closed.find(plan => plan.plan === 'half-year').reason, 'season_plan_unavailable')
 
   const started = evaluateSeasonPlans({ ...activity, season_close_date: null }, dates, [], new Date('2026-08-01T00:00:00+08:00'))
   assert.equal(started.find(plan => plan.plan === 'quarter').reason, 'season_plan_started')
@@ -47,4 +47,10 @@ test('closed, started, unopened and unavailable plans expose the expected reason
   assert.equal(unavailable.find(plan => plan.plan === 'late-quarter').reason, 'season_plan_unavailable')
   const disabled = evaluateSeasonPlans({ ...activity, season_enabled: false }, dates, [], new Date('2026-07-03T10:00:00+08:00'))
   assert.equal(disabled.find(plan => plan.plan === 'quarter').reason, 'season_plan_unavailable')
+})
+
+test('half-year plan is never offered, even inside the signup window', () => {
+  const plans = evaluateSeasonPlans(activity, dates, [], new Date('2026-07-01T10:00:00+08:00'))
+  assert.equal(plans.find(plan => plan.plan === 'half-year').available, false)
+  assert.equal(plans.find(plan => plan.plan === 'half-year').reason, 'season_plan_unavailable')
 })

@@ -1,4 +1,5 @@
 import { z } from 'npm:zod@4.6.5'
+import { AC_MONTH_PATTERN } from './ac-months.ts'
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TIME_PATTERN = /^(\d{2}):(\d{2})$/
@@ -74,6 +75,11 @@ const activityPayloadSchema = z.object(
     season_half_year_fee_per_session: integerWithFallback(0, 0, 100000),
     pickup_fee_per_session: integerWithFallback(0, 0, 100000),
     ac_fee: integerWithFallback(0, 0, 100000),
+    // 開冷氣的月份（YYYY-MM）。舊版前端不會帶這個欄位，省略時資料庫保留原設定。
+    ac_months: z
+      .array(z.string({ error: 'invalid_ac_months' }).regex(AC_MONTH_PATTERN, 'invalid_ac_months'), { error: 'invalid_ac_months' })
+      .max(MAX_ACTIVITY_DATES, 'invalid_ac_months')
+      .optional(),
     single_capacity: integerWithFallback(18, 1, 100),
     season_enabled: booleanWithFallback(),
     season_include_ac: booleanWithFallback(),

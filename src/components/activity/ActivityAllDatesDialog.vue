@@ -38,9 +38,9 @@ function formatDate(dateStr) {
     <div class="all-dates-header">
       <h2 id="all-dates-title" class="all-dates-title">所有場次日期</h2>
       <span v-if="quarterCount > 0 && quarterCount < sessionCount" class="all-dates-count">
-        <span class="count-quarter">{{ quarterCount }} 次</span>
+        <span class="count-quarter">前季 {{ quarterCount }} 次</span>
         <span class="count-sep">／</span>
-        <span class="count-half">半年 {{ sessionCount }} 次</span>
+        <span class="count-half">共 {{ sessionCount }} 次</span>
       </span>
       <span v-else class="all-dates-count">共 {{ sessionCount }} 次</span>
     </div>
@@ -99,7 +99,7 @@ function formatDate(dateStr) {
 }
 
 .count-quarter {
-  color: #c87416;
+  color: #af732f;
   font-weight: 500;
 }
 
@@ -136,7 +136,7 @@ function formatDate(dateStr) {
   width: 24px;
   font-size: 13px;
   font-weight: 600;
-  color: #c87416;
+  color: #af732f;
   text-align: center;
   flex: 0 0 auto;
 }
@@ -169,12 +169,12 @@ function formatDate(dateStr) {
 .all-dates-separator-line {
   flex: 1;
   height: 1px;
-  background: #f0bf78;
+  background: #dfbc89;
 }
 
 .all-dates-separator-text {
   font-size: 12px;
-  color: #854f0b;
+  color: #744d1c;
   font-weight: 500;
   white-space: nowrap;
 }

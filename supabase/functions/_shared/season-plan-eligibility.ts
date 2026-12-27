@@ -42,7 +42,8 @@ export function evaluateSeasonPlans(schedule: SeasonSchedule, dates: string[], r
     const openAt = dateTime(late ? schedule.season_late_open_date : schedule.season_open_date, late ? schedule.season_late_open_time : schedule.season_open_time)
     const closeAt = dateTime(late ? schedule.season_late_close_date : schedule.season_close_date, late ? schedule.season_late_close_time : schedule.season_close_time)
     const firstDate = planDates[0] || null
-    const available = schedule.season_enabled === true && planDates.length > 0 && (late ? !!schedule.season_late_enabled : plan !== SEASON_PLAN_HALF_YEAR || lateDates.length > 0)
+    // 半年方案已停用：一律不可報名，僅保留在結果中讓舊資料與伺服器端檢查有一致的原因。
+    const available = schedule.season_enabled === true && planDates.length > 0 && plan !== SEASON_PLAN_HALF_YEAR && (!late || !!schedule.season_late_enabled)
     const registered = activePlans.includes(plan)
     const overlaps = activePlans.some(activePlan => seasonPlansOverlap(activePlan, plan))
     const waitsForQuarter = late && (!quarterDates.length || quarterDates[0] >= today)

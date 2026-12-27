@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { normalizeAcMonths } from '../_shared/ac-months.ts'
 import { calculateSeasonTotals } from '../_shared/activity-fees.ts'
 import { corsHeaders, getAuthenticatedProfile, jsonResponse, normalizeId, readJsonBody } from '../_shared/function-utils.ts'
 import { parseActivityPayload } from '../_shared/input-validation.ts'
@@ -11,11 +12,14 @@ type OrganizerIdentity = {
 function cleanActivityPayload(input: unknown) {
   const payload = parseActivityPayload(input)
   const dates = [...new Set(payload.dates)].sort()
-  const seasonTotals = calculateSeasonTotals(dates, payload.season_fee_per_session, payload.season_half_year_fee_per_session, payload.ac_fee, payload.season_include_ac)
+  // 冷氣月份只保留活動日期涵蓋到的月份；季打總額只對這些月份的場次加計冷氣費。
+  const acMonths = normalizeAcMonths(payload.ac_months, dates)
+  const seasonTotals = calculateSeasonTotals(dates, payload.season_fee_per_session, payload.season_half_year_fee_per_session, payload.ac_fee, payload.season_include_ac, acMonths)
 
   return {
     ...payload,
     dates,
+    ac_months: acMonths,
     season_total_fee: seasonTotals.quarter,
     season_late_total_fee: seasonTotals.lateQuarter,
     season_half_year_total_fee: seasonTotals.halfYear,

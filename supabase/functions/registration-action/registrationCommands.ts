@@ -86,7 +86,8 @@ export async function directSeasonRegister(context: Omit<RegistrationCommandCont
   // 畫面不再提供已報方案，但在可報名期間容許同方案重送。
   const otherPlans = activeRegistrations.map(registration => normalizeSeasonPlan(registration.season_plan)).filter(plan => plan !== seasonPlan)
   const evaluation = evaluateSeasonPlans(activity, activityDates, otherPlans, now).find(plan => plan.plan === seasonPlan)
-  if (evaluation?.reason) {
+  if (!evaluation) return { error: 'season_plan_unavailable', status: 400 }
+  if (evaluation.reason) {
     const status = evaluation.reason === 'season_plan_overlap' ? 409 : evaluation.reason === 'registration_closed' || evaluation.reason === 'registration_not_open' ? 403 : 400
     return { error: evaluation.reason, status }
   }

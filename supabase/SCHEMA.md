@@ -112,14 +112,15 @@ Fields used by the app:
 - `start_time time without time zone`
 - `end_time time without time zone`
 - `season_fee_per_session numeric`
-- `season_half_year_fee_per_session numeric`
+- `season_half_year_fee_per_session numeric` — legacy; the half-year plan is retired and new writes store 0
 - `pickup_fee_per_session numeric`
-- `ac_fee numeric`
+- `ac_fee numeric` — per-session air-conditioning fee
+- `ac_months text[]` — months (`YYYY-MM`) in which the air conditioning is on; see "Air conditioning by month"
 - `single_capacity integer`
 - `season_enabled boolean`
 - `season_include_ac boolean`
 - `season_total_fee numeric`
-- `season_half_year_total_fee numeric`
+- `season_half_year_total_fee numeric` — legacy, kept for existing half-year registrations
 - `season_capacity text`
 - `season_open_date date`
 - `season_open_time time without time zone`
@@ -142,8 +143,33 @@ Fields used by the app:
 - `reminder_enabled boolean`
 - `reminder_days_before integer`
 - `reminder_time time without time zone`
-- `ac_enabled boolean`
+- `ac_enabled boolean` — legacy season-wide flag, now derived as `cardinality(ac_months) > 0`; no reader should depend on it
 - `created_at timestamptz`
+
+Air conditioning by month:
+
+- A session has air conditioning when the month of its `activity_date` is in
+  `seasons.ac_months`. The shared rule lives in
+  `supabase/functions/_shared/ac-months.ts`; SQL uses
+  `to_char(activity_date, 'YYYY-MM') = any(ac_months)`.
+- The organizer picks the months in the activity form (`write_activity_v5`
+  stores `ac_months`; a payload without that key keeps the stored value) or
+  toggles the month of the session being viewed
+  (`registration-action` `admin-update-ac` → `set_season_ac_month_v1`).
+- When `season_include_ac` is true, season totals add `ac_fee` only for the
+  sessions that fall in an AC month. `activity-admin` computes them with
+  `calculateSeasonTotals`; `recalculate_season_totals(season_id)` applies the
+  same rule in SQL after a month toggle.
+- Pickup fee display, payment requirements (`paid_ac`) and reminder messages
+  use the AC state of the session's own month.
+
+Season plans on offer:
+
+- Only `'quarter'` and `'late-quarter'` can be registered.
+  `evaluateSeasonPlans` reports `'half-year'` as `season_plan_unavailable`, the
+  activity form no longer has half-year fields, and the plan sheet hides it.
+  The `'half-year'` value, its columns and its database rules remain so
+  existing rows stay readable.
 
 Normalized tables:
 
@@ -375,3 +401,12 @@ Roles:
   member-priority cutoff (first Tuesday 23:59 after pickup opens, dates from
   2026-10-01) members may bring a second guest; adds
   `pickup_guest_priority_cutoff` and `pickup_guest_invitation_limit`.
+- `20261227030000_second_guest_from_friday.sql`: moves the second-guest
+  cutoff to the first Friday 00:00 (Asia/Taipei) after the pickup open date;
+  adds `pickup_second_guest_cutoff`, which `pickup_guest_invitation_limit`
+  now uses instead of `pickup_guest_priority_cutoff`.
+- `20261227020000_add_season_ac_months.sql`: adds `seasons.ac_months` (AC on/off
+  per month), backfills it from `ac_enabled`, stores it in `write_activity_v5`,
+  adds `set_season_ac_month_v1` and `recalculate_season_totals`, and returns
+  `ac_months` from `get_my_registration_sources`. `set_activity_ac_enabled_v1`
+  is no longer called and can be dropped once the new Edge Functions are live.

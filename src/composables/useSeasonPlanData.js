@@ -14,17 +14,24 @@ const REASON_LABELS = {
 export function useSeasonPlanData(activityData, registeredPlans, nowTick) {
   return computed(() => {
     const activity = activityData.value
-    return evaluateSeasonPlans(activity || {}, activity?.dates || [], registeredPlans.value, nowTick.value).map(plan => ({
-      ...plan,
-      name: seasonPlanLabel(plan.plan),
-      count: plan.planDates.length,
-      dateRange: seasonPlanMonthRange(plan.planDates),
-      total:
-        plan.plan === SEASON_PLAN_QUARTER ? activity?.season_total_fee || 0 : plan.plan === SEASON_PLAN_LATE_QUARTER ? activity?.season_late_total_fee || 0 : activity?.season_half_year_total_fee || 0,
-      feePerSession: plan.plan === SEASON_PLAN_HALF_YEAR ? activity?.season_half_year_fee_per_session || 0 : activity?.season_fee_per_session || 0,
-      isRegistered: plan.reason === 'already_registered',
-      unselectableReason: REASON_LABELS[plan.reason] || '',
-      selectable: plan.reason === null,
-    }))
+    // 半年方案已停用，不再出現在方案選單。
+    return evaluateSeasonPlans(activity || {}, activity?.dates || [], registeredPlans.value, nowTick.value)
+      .filter(plan => plan.plan !== SEASON_PLAN_HALF_YEAR)
+      .map(plan => ({
+        ...plan,
+        name: seasonPlanLabel(plan.plan),
+        count: plan.planDates.length,
+        dateRange: seasonPlanMonthRange(plan.planDates),
+        total:
+          plan.plan === SEASON_PLAN_QUARTER
+            ? activity?.season_total_fee || 0
+            : plan.plan === SEASON_PLAN_LATE_QUARTER
+              ? activity?.season_late_total_fee || 0
+              : activity?.season_half_year_total_fee || 0,
+        feePerSession: plan.plan === SEASON_PLAN_HALF_YEAR ? activity?.season_half_year_fee_per_session || 0 : activity?.season_fee_per_session || 0,
+        isRegistered: plan.reason === 'already_registered',
+        unselectableReason: REASON_LABELS[plan.reason] || '',
+        selectable: plan.reason === null,
+      }))
   })
 }

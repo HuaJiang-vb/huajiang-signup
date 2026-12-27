@@ -230,6 +230,8 @@ export function useActiveActivityPage() {
     isAdmin,
     acEnabled,
     acFeePerSession,
+    // 冷氣以月為單位切換，選單需標示目前場次的月份（例如「7月」）。
+    acMonthLabel: computed(() => (resolvedDate.value ? `${Number(resolvedDate.value.split('-')[1])}月` : '')),
   })
 
   const elementRefs = {

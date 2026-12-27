@@ -200,8 +200,8 @@ function handleRemove(member, index) {
 
 /* 季打頁沿用標題區漸層中段的橘色 */
 .hero-season .activity-segment-tab.is-active {
-  background: #e09a3a;
-  box-shadow: 0 10px 20px rgba(224, 154, 58, 0.24);
+  background: #c99651;
+  box-shadow: 0 10px 20px rgba(201, 150, 81, 0.24);
 }
 
 /* 12/27 聖誕限定頁沿用通知卡片的金色 */

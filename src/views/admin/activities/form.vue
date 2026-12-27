@@ -42,8 +42,10 @@ const {
   lateSeasonFee,
   isLateQuarterAvailable,
   lateQuarterRangeLabel,
-  halfYearFee,
-  halfYearFeeDigits,
+  acMonthOptions,
+  acSessionCount,
+  toggleAcMonth,
+  setAllAcMonths,
   toggleSeason,
   toggleLateSeason,
   setChoice,
@@ -234,7 +236,16 @@ async function submitActivity() {
         <h1 class="page-title">{{ isEditMode ? '修改球局設定' : '建立新球局' }}</h1>
 
         <form id="create-activity-form" class="form-block" @submit.prevent="handleSubmitActivity">
-          <CreateActivityDetailsSection v-model:selected-dates="selectedDates" :form="form" :is-error="isError" @clear-error="clearError" />
+          <CreateActivityDetailsSection
+            v-model:selected-dates="selectedDates"
+            :form="form"
+            :ac-month-options="acMonthOptions"
+            :ac-session-count="acSessionCount"
+            :is-error="isError"
+            @clear-error="clearError"
+            @toggle-ac-month="toggleAcMonth"
+            @set-all-ac-months="setAllAcMonths"
+          />
 
           <div class="section-divider" aria-hidden="true"></div>
 
@@ -245,8 +256,6 @@ async function submitActivity() {
             :is-season-disabled-note-alert="isSeasonDisabledNoteAlert"
             :season-fee="seasonFee"
             :season-fee-digits="seasonFeeDigits"
-            :half-year-fee="halfYearFee"
-            :half-year-fee-digits="halfYearFeeDigits"
             :late-season-fee="lateSeasonFee"
             :is-late-quarter-available="isLateQuarterAvailable"
             :late-quarter-range-label="lateQuarterRangeLabel"

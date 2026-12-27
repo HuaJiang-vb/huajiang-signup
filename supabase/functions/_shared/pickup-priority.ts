@@ -8,6 +8,7 @@ const PRIORITY_WINDOW_MS = 2 * 60 * 60 * 1000
 // 維持舊規則：優先到開放後第一個星期二 23:59。
 const SHORT_PRIORITY_OPEN_FROM = parseTaiwanDateTime('2026-10-04', '12:00')
 const TUESDAY = 2
+const FRIDAY = 5
 // 規則從 10 月的場次開始生效；之前的場次維持原本純照報名時間排序，舊名單顯示不變。
 const GUEST_PRIORITY_START_DATE = '2026-10-01'
 
@@ -38,10 +39,18 @@ export function pickupGuestPriorityCutoff(activityDate: string | null, pickupOpe
   return firstTuesdayCutoff(activityDate, pickupOpenDaysBefore)
 }
 
-// 群內成員可以多帶第 2 位群外朋友的時間點：開放後第一個星期二 23:59，
-// 與資料庫 pickup_guest_priority_cutoff 相同。
+// 群內成員可以多帶第 2 位群外朋友的時間點：開放日之後的第一個星期五 00:00，
+// 與資料庫 pickup_second_guest_cutoff 相同。
 export function pickupSecondGuestCutoff(activityDate: string | null, pickupOpenDaysBefore: number | string | null | undefined): Date | null {
-  return firstTuesdayCutoff(activityDate, pickupOpenDaysBefore)
+  if (!activityDate || activityDate < GUEST_PRIORITY_START_DATE) return null
+  let cutoffDate: string
+  if (pickupOpenDaysBefore != null && pickupOpenDaysBefore !== '') {
+    const openDate = addTaiwanDays(activityDate, -Number(pickupOpenDaysBefore))
+    cutoffDate = addTaiwanDays(openDate, ((FRIDAY - taiwanWeekday(openDate) + 6) % 7) + 1)
+  } else {
+    cutoffDate = addTaiwanDays(activityDate, -((taiwanWeekday(activityDate) - FRIDAY + 7) % 7 || 7))
+  }
+  return parseTaiwanDateTime(cutoffDate, '00:00')
 }
 
 export function sortPickupParticipants<T extends { ts: string; isGuest: boolean }>(entries: T[], cutoff: Date | null): T[] {

@@ -14,7 +14,7 @@ function deferred() {
 
 function pickupPage(dateId, name) {
   return {
-    activity: { id: 7, selected_activity_date_id: dateId, selected_activity_date: `2026-10-${dateId}`, dates: [`2026-10-${dateId}`], ac_enabled: false, ac_fee: 0 },
+    activity: { id: 7, selected_activity_date_id: dateId, selected_activity_date: `2026-10-${dateId}`, dates: [`2026-10-${dateId}`], ac_months: [], ac_fee: 0 },
     pickup_registrations: [{ id: `registration-${dateId}`, user_id: name, is_self_registration: true, guests: [] }],
     season_registrations: [],
   }
@@ -188,7 +188,7 @@ test('air conditioning stays optimistic until a later page confirms the write', 
     liffStore: { userId: 'member', gender: null, initialize: async () => {} },
     loadPage: async () => {
       const page = pickupPage(1, 'member')
-      page.activity.ac_enabled = enabled
+      page.activity.ac_months = enabled ? ['2026-10'] : []
       return page
     },
     subscribe: () => null,

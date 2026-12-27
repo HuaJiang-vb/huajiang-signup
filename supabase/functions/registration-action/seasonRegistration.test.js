@@ -47,10 +47,10 @@ function registrationStore() {
   return { supabase, writes }
 }
 
-test('season registration checks fresh overlap before the closed window', async () => {
+test('half-year plan is rejected because it is no longer offered', async () => {
   const { supabase, writes } = registrationStore()
   const result = await directSeasonRegister({ supabase, memberId: 'member', activityId: 7, now: new Date('2026-10-03T12:00:00+08:00') }, { seasonPlan: 'half-year' })
-  assert.deepEqual(result, { error: 'season_plan_overlap', status: 409 })
+  assert.deepEqual(result, { error: 'season_plan_unavailable', status: 400 })
   assert.equal(writes.length, 0)
 })
 

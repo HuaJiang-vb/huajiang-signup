@@ -28,14 +28,6 @@ const props = defineProps({
     type: Number,
     required: true,
   },
-  halfYearFee: {
-    type: String,
-    required: true,
-  },
-  halfYearFeeDigits: {
-    type: Number,
-    required: true,
-  },
   lateSeasonFee: {
     type: String,
     required: true,
@@ -109,7 +101,7 @@ function confirmLateSeasonDeadline(field) {
                 <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
-            <span>含冷氣費</span>
+            <span>含冷氣費（只計開冷氣月份的場次）</span>
           </label>
           <div class="fee-row-group">
             <div class="fee-row">
@@ -128,25 +120,6 @@ function confirmLateSeasonDeadline(field) {
                   :style="{ '--fee-digits': seasonFeeDigits }"
                 />
                 <span v-if="seasonFee" class="fee-unit">/人</span>
-              </span>
-            </div>
-            <div class="fee-row-divider"></div>
-            <div class="fee-row">
-              <span class="fee-row-label">半年打</span>
-              <span class="fee-amount">
-                <span>$</span>
-                <input
-                  id="half-year-fee"
-                  :value="halfYearFee"
-                  name="halfYearFee"
-                  type="text"
-                  inputmode="numeric"
-                  aria-label="半年打費用"
-                  placeholder=" "
-                  readonly
-                  :style="{ '--fee-digits': halfYearFeeDigits }"
-                />
-                <span v-if="halfYearFee" class="fee-unit">/人</span>
               </span>
             </div>
           </div>
@@ -432,12 +405,6 @@ function confirmLateSeasonDeadline(field) {
   color: var(--text);
   font-size: 15px;
   line-height: 1.25;
-}
-
-.fee-row-divider {
-  height: 1px;
-  background: var(--line-soft);
-  margin: 0 10px;
 }
 
 .fee-row-label {

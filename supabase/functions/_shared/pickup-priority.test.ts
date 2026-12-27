@@ -20,9 +20,15 @@ Deno.test('activities without a pickup open time fall back to the Tuesday before
   assertEquals(pickupGuestPriorityCutoff('2026-10-17', null, null)?.toISOString(), '2026-10-13T16:00:00.000Z')
 })
 
-Deno.test('second guest cutoff stays the first Tuesday 23:59 after pickup opens', () => {
-  // 2026-10-11 提前 7 天（10/4 星期日）開放，第一個星期二是 10/6。
-  assertEquals(pickupSecondGuestCutoff('2026-10-11', 7)?.toISOString(), '2026-10-06T16:00:00.000Z')
+Deno.test('second guest cutoff is the first Friday 00:00 after the pickup open date', () => {
+  // 2027-01-10 提前 10 天（12/31 星期四）開放，隔天星期五 1/1 00:00 起可帶第 2 位。
+  assertEquals(pickupSecondGuestCutoff('2027-01-10', 10)?.toISOString(), '2026-12-31T16:00:00.000Z')
+  // 2026-10-11 提前 7 天（10/4 星期日）開放，第一個星期五是 10/9。
+  assertEquals(pickupSecondGuestCutoff('2026-10-11', 7)?.toISOString(), '2026-10-08T16:00:00.000Z')
+  // 星期五當天開放（2026-10-09），要到下一個星期五 10/16。
+  assertEquals(pickupSecondGuestCutoff('2026-10-16', 7)?.toISOString(), '2026-10-15T16:00:00.000Z')
+  // 沒有設定開放時間：活動日前的星期五。
+  assertEquals(pickupSecondGuestCutoff('2026-10-17', null)?.toISOString(), '2026-10-15T16:00:00.000Z')
   assertEquals(pickupSecondGuestCutoff('2026-09-27', 7), null)
 })
 

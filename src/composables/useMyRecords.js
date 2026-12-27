@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { listMyRecordSources, PARTICIPATION_COUNT_START_DATE } from '~/services/registrationService'
 import { useLiffStore } from '~/stores/liff'
 import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff, seasonFeePerSession } from '~/utils/seasonPlan'
+import { isAcOnForDate } from '../../supabase/functions/_shared/ac-months.ts'
 import { formatTaiwanMonthDay, getTaiwanDateString, getTaiwanWeekday, parseTaiwanDateTime } from '~/utils/taiwanDate'
 
 const WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六']
@@ -22,8 +23,9 @@ function isPastSession(dateString, endTime, now, today) {
   return now > parseTaiwanDateTime(dateString, endTime)
 }
 
-function isPickupUnpaid(registration, activity) {
-  const acRequired = Boolean(activity?.ac_enabled) && Number(activity?.ac_fee) > 0
+// 冷氣以月為單位：該場次所在月份有開冷氣才需要繳冷氣費。
+function isPickupUnpaid(registration, activity, activityDate) {
+  const acRequired = isAcOnForDate(activity?.ac_months, activityDate) && Number(activity?.ac_fee) > 0
   return !registration.paid_court || (acRequired && !registration.paid_ac)
 }
 
@@ -76,7 +78,7 @@ export function useMyRecords() {
           date: activityDate.activity_date,
           activityId: registration.season_id,
           activityDateId: activityDate.id,
-          unpaid: isPickupUnpaid(registration, activity),
+          unpaid: isPickupUnpaid(registration, activity, activityDate.activity_date),
         })
         return
       }

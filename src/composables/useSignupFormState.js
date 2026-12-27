@@ -59,7 +59,7 @@ export function useSignupFormState({ isAdmin, activityData, myRegistration, mySe
     signupState.guests = guests
   }
 
-  // 群內成員最多帶 1 位群外朋友，開放後第一個星期二 23:59 之後可以再多帶 1 位；
+  // 群內成員最多帶 1 位群外朋友，開放日之後的第一個星期五起可以再多帶 1 位；
   // 上限調降前已經帶 2 位的人可以保留，但不能再往上加。
   const guestLimit = computed(() => {
     if (isAdmin.value) return Infinity

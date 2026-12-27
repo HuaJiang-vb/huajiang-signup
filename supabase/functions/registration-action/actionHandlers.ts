@@ -1,3 +1,4 @@
+import { AC_MONTH_PATTERN } from '../_shared/ac-months.ts'
 import { isOrganizer, requireOrganizer, type LineProfile } from '../_shared/function-utils.ts'
 import { MAX_REGISTRATION_GUEST_INPUT, parseSaveRegistrationInput, parseSeasonLeaveInput } from '../_shared/input-validation.ts'
 import { fetchActivityDateId } from '../_shared/normalized-collection-data.ts'
@@ -19,8 +20,9 @@ function toActionResult(result: RegistrationCommandResult): RegistrationActionRe
   return 'error' in result ? { body: { error: result.error }, status: result.status } : { body: result, status: 200 }
 }
 
-async function updateActivityAcEnabled(supabase: RegistrationDatabaseClient, profile: LineProfile, activityId: string | number, enabled: boolean) {
-  const result = supabase.rpc('set_activity_ac_enabled_v1', { p_activity_id: activityId, p_organizer_user_id: profile.userId, p_enabled: enabled })
+// 冷氣以月為單位：主揪在場次頁切換的是該場次所在月份，資料庫會一併重算季打總額。
+async function updateSeasonAcMonth(supabase: RegistrationDatabaseClient, profile: LineProfile, activityId: string | number, month: string, enabled: boolean) {
+  const result = supabase.rpc('set_season_ac_month_v1', { p_season_id: activityId, p_organizer_user_id: profile.userId, p_month: month, p_enabled: enabled })
   const { error } = await result
   if (error) throw error
 }
@@ -118,7 +120,12 @@ export async function handleRegistrationAction(context: RegistrationActionContex
       await requireOrganizer(supabase, profile.userId)
       return { body: { error: 'invalid_enabled' }, status: 400 }
     }
-    await updateActivityAcEnabled(supabase, profile, activityId, enabled)
+    const month = body?.month
+    if (typeof month !== 'string' || !AC_MONTH_PATTERN.test(month)) {
+      await requireOrganizer(supabase, profile.userId)
+      return { body: { error: 'invalid_ac_month' }, status: 400 }
+    }
+    await updateSeasonAcMonth(supabase, profile, activityId, month, enabled)
     return { body: { ok: true }, status: 200 }
   }
 

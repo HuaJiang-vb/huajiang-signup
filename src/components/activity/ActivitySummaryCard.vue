@@ -78,6 +78,11 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  // 冷氣以月為單位：切換會套用到這個月份的所有場次。
+  acMonthLabel: {
+    type: String,
+    default: '',
+  },
 })
 
 const emit = defineEmits(['update:acEnabled', 'view-dates'])
@@ -160,15 +165,22 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
         <div v-if="isAdmin" class="ac-control" @click.stop="toggleDropdown">
           <img class="summary-fee-money activity-summary-fee-money" :src="moneyIcon" alt="" aria-hidden="true" />
           <img v-if="acEnabled" class="summary-fee-air activity-summary-fee-air" :src="airconditionerIcon" alt="" aria-hidden="true" />
-          <button ref="acToggleRef" class="ac-toggle-btn" type="button" :aria-label="acEnabled ? '已開冷氣，點擊更改' : '未開冷氣，點擊更改'" aria-haspopup="menu" :aria-expanded="showDropdown">
+          <button
+            ref="acToggleRef"
+            class="ac-toggle-btn"
+            type="button"
+            :aria-label="`${acMonthLabel}${acEnabled ? '已開冷氣' : '未開冷氣'}，點擊更改整個月份`"
+            aria-haspopup="menu"
+            :aria-expanded="showDropdown"
+          >
             <svg class="ac-chevron" :class="{ 'is-open': showDropdown }" viewBox="0 0 12 8" fill="none" aria-hidden="true">
               <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
           <Teleport to="body">
             <div v-if="showDropdown" class="ac-dropdown" :style="dropdownStyle" role="menu">
-              <button class="ac-option" :class="{ 'is-selected': acEnabled }" type="button" role="menuitem" @click="selectAc(true)">開冷氣</button>
-              <button class="ac-option" :class="{ 'is-selected': !acEnabled }" type="button" role="menuitem" @click="selectAc(false)">沒開冷氣</button>
+              <button class="ac-option" :class="{ 'is-selected': acEnabled }" type="button" role="menuitem" @click="selectAc(true)">{{ acMonthLabel }}開冷氣</button>
+              <button class="ac-option" :class="{ 'is-selected': !acEnabled }" type="button" role="menuitem" @click="selectAc(false)">{{ acMonthLabel }}沒開冷氣</button>
             </div>
           </Teleport>
         </div>
@@ -348,7 +360,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
 }
 
 .summary-vacancy--orange {
-  background: rgba(255, 230, 190, 0.75);
+  background: rgba(246, 228, 199, 0.75);
 }
 
 .summary-vacancy-label {
@@ -368,7 +380,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
 }
 
 .summary-vacancy--orange .summary-vacancy-value {
-  color: #c87416;
+  color: #af732f;
 }
 
 .summary-session-row {

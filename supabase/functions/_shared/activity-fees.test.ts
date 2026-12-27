@@ -1,15 +1,26 @@
 import { calculateSeasonTotals } from './activity-fees.ts'
 
-Deno.test('calculateSeasonTotals uses unique dates and applies AC only when included', () => {
+Deno.test('calculateSeasonTotals uses unique dates and applies AC only in AC months when included', () => {
   const dates = ['2026-01-31', '2026-02-07', '2026-03-07', '2026-04-04', '2026-04-04']
+  const allMonths = ['2026-01', '2026-02', '2026-03', '2026-04']
 
-  const withAc = calculateSeasonTotals(dates, 100, 80, 20, true)
-  const withoutAc = calculateSeasonTotals(dates, 100, 80, 20, false)
+  const withAc = calculateSeasonTotals(dates, 100, 80, 20, true, allMonths)
+  const withoutAc = calculateSeasonTotals(dates, 100, 80, 20, false, allMonths)
 
   if (withAc.quarter !== 360 || withAc.halfYear !== 400) throw new Error('expected totals with AC')
   if (withoutAc.quarter !== 300 || withoutAc.halfYear !== 320) throw new Error('expected totals without AC')
   // 後季沿用一季單價，只算分界點之後的場次
   if (withAc.lateQuarter !== 120 || withoutAc.lateQuarter !== 100) throw new Error('expected late quarter totals')
+})
+
+Deno.test('calculateSeasonTotals charges AC only for sessions in the selected months', () => {
+  const dates = ['2026-01-31', '2026-02-07', '2026-03-07', '2026-04-04']
+
+  const partial = calculateSeasonTotals(dates, 100, 80, 20, true, ['2026-02', '2026-04'])
+  const none = calculateSeasonTotals(dates, 100, 80, 20, true, [])
+
+  if (partial.quarter !== 320 || partial.lateQuarter !== 120 || partial.halfYear !== 360) throw new Error('expected partial AC month totals')
+  if (none.quarter !== 300 || none.lateQuarter !== 100 || none.halfYear !== 320) throw new Error('expected totals without AC months')
 })
 
 Deno.test('calculateSeasonTotals keeps the quarter boundary across a year change', () => {

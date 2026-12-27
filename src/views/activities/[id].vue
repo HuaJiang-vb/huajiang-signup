@@ -60,6 +60,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
       :is-loading="activity.isLoading"
       :is-admin="admin.isAdmin"
       :ac-enabled="admin.acEnabled"
+      :ac-month-label="admin.acMonthLabel"
       @update:ac-enabled="actions.updateAcEnabled"
       @view-dates="dialogs.showAllDatesDialog = true"
     />
@@ -238,7 +239,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 }
 
 .active-activity-page.hero-season {
-  background: linear-gradient(180deg, #c87416 0%, #d4820f 7%, #e09a3a 13%, #f0bf78 20%, #fae1b8 27%, #fff 35%, #fff 100%);
+  background: linear-gradient(180deg, #af732f 0%, #b87d2b 7%, #c99651 13%, #dfbc89 20%, #f1dfc1 27%, #fff 35%, #fff 100%);
 }
 
 /* 12/27 聖誕限定：沿用通知卡片的金色 #d5a262。 */

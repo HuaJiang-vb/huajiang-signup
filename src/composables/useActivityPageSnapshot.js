@@ -2,6 +2,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { useActivityPageOverrides } from './useActivityPageOverrides.js'
 import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff } from '../utils/seasonPlan.js'
 import { getTaiwanDateString } from '../utils/taiwanDate.js'
+import { isAcOnForDate } from '../../supabase/functions/_shared/ac-months.ts'
 
 function selectedDate(activity) {
   if (!activity) return null
@@ -9,6 +10,11 @@ function selectedDate(activity) {
   const dates = [...(activity.dates || [])].sort()
   const today = getTaiwanDateString()
   return dates.find(date => date >= today) || dates[dates.length - 1] || null
+}
+
+// 冷氣以月為單位：這一場是否開冷氣，看場次日期的月份是否在活動的 ac_months 內。
+function isAcOnForSelectedDate(activity) {
+  return isAcOnForDate(activity?.ac_months, selectedDate(activity))
 }
 
 export function useActivityPageSnapshot({ liffStore, loadPage, subscribe, unsubscribe, refreshDelay = 750 }) {
@@ -28,7 +34,7 @@ export function useActivityPageSnapshot({ liffStore, loadPage, subscribe, unsubs
   let refreshPending = false
   let latestRefresh = null
 
-  const overrides = useActivityPageOverrides({ getKey: () => key, getRevision: () => revision, refresh })
+  const overrides = useActivityPageOverrides({ getKey: () => key, getRevision: () => revision, refresh, readAcEnabled: isAcOnForSelectedDate })
   const seasonRegistrations = computed(() => overrides.applyPayments(page.value?.season_registrations ?? []))
   const registrations = computed(() => (isSeasonPage.value ? seasonRegistrations.value : overrides.applyPayments(page.value?.pickup_registrations ?? [])))
   const cancelledRegistrations = computed(() => registrations.value.filter(registration => registration.cancelled_at))
@@ -55,7 +61,7 @@ export function useActivityPageSnapshot({ liffStore, loadPage, subscribe, unsubs
     if (liffStore.userId && liffStore.gender) genders[liffStore.userId] = liffStore.gender
     return genders
   })
-  const acEnabled = computed(() => overrides.acEnabled.value ?? activityData.value?.ac_enabled ?? false)
+  const acEnabled = computed(() => overrides.acEnabled.value ?? isAcOnForSelectedDate(activityData.value))
   const acFeePerSession = computed(() => activityData.value?.ac_fee ?? 0)
   const isStale = computed(() => refreshFailed.value || overrides.hasUnconfirmedRead.value)
 
