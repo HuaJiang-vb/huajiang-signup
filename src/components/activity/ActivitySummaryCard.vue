@@ -337,6 +337,11 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   box-shadow: var(--shadow-primary-card);
 }
 
+/* 季打頁的頁首是金黃色，陰影跟著用同色系。 */
+.hero-season .summary-card--primary {
+  box-shadow: 2px 2px 14px rgba(210, 166, 101, 0.4);
+}
+
 .theme-xmas .summary-card--primary {
   box-shadow: 2px 2px 28px rgba(190, 137, 66, 0.3);
 }

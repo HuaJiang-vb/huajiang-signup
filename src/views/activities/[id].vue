@@ -239,7 +239,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 }
 
 .active-activity-page.hero-season {
-  background: linear-gradient(180deg, #af732f 0%, #b87d2b 7%, #c99651 13%, #dfbc89 20%, #f1dfc1 27%, #fff 35%, #fff 100%);
+  background: linear-gradient(180deg, #bd8745 0%, #c59042 7%, #d2a665 13%, #e4c698 20%, #f3e5cc 27%, #fff 35%, #fff 100%);
 }
 
 /* 12/27 聖誕限定：沿用通知卡片的金色 #d5a262。 */
@@ -422,7 +422,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   width: 100%;
   min-height: 57px;
   border-radius: 12px;
-  background: var(--secondary-500);
+  background: var(--primary-600);
   color: #fff;
   font-size: 17px;
   font-weight: 500;
