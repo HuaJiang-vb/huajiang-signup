@@ -10,8 +10,9 @@ function formatTime(time: string | null): string {
 
 const NOTIFICATION_TYPE_LABELS = { season: '季打', 'late-season': '後季', pickup: '臨打' } as const
 
-const DEFAULT_HERO_URL = 'https://huajiang-vb.github.io/huajiang-signup/images/thumbnail.jpg'
-const DEFAULT_ACCENT_COLOR = '#5768ff'
+const DEFAULT_HERO_URL = 'https://huajiang-vb.github.io/huajiang-signup/images/thumbnail.jpg?v=2'
+const DEFAULT_ACCENT_COLOR = '#1bc4bf'
+const DEFAULT_BUTTON_COLOR = '#222222'
 
 type CardOverride = {
   heroUrl?: string
@@ -27,6 +28,7 @@ function buildRegistrationOpenFlexMessage(notification: Notification, registrati
   const typeLabel = NOTIFICATION_TYPE_LABELS[notification.type]
   const override: CardOverride = (notification.type === 'pickup' && PICKUP_CARD_OVERRIDES[notification.activityDate]) || {}
   const accentColor = override.accentColor ?? DEFAULT_ACCENT_COLOR
+  const buttonColor = override.accentColor ?? DEFAULT_BUTTON_COLOR
   const notifyTitle = override.title ?? (notification.type === 'pickup' && notification.pickupLabel ? notification.pickupLabel : notification.title)
   const date = notification.activityDate || '未提供日期'
   const time = notification.startTime && notification.endTime ? `${notification.startTime}~${notification.endTime}` : '未提供時間'
@@ -127,7 +129,7 @@ function buildRegistrationOpenFlexMessage(notification: Notification, registrati
           {
             type: 'button',
             style: 'primary',
-            color: accentColor,
+            color: buttonColor,
             action: {
               type: 'uri',
               label: '立即前往',
