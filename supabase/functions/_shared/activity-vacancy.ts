@@ -22,6 +22,7 @@ export async function attachGenderOverrides(supabase: any, page: any, activityDa
 
 type SessionParticipant = { name: string; ts: string; isGuest: boolean; isPickup: boolean; isSeason: boolean; gender: string | null; genderOverride: boolean }
 
+// 標記可能來自 gender_override_ids（attachGenderOverrides）或名單各筆的 gender_override_at（公開名單）。
 function placeSession(page: any) {
   const { activity } = page
   const date = activity.selected_activity_date
@@ -51,7 +52,7 @@ function placeSession(page: any) {
               isPickup: true,
               isSeason: false,
               gender: registration.member_gender || null,
-              genderOverride: overrides.has(registration.id),
+              genderOverride: overrides.has(registration.id) || !!registration.gender_override_at,
             },
           ]
         : []),
@@ -64,7 +65,7 @@ function placeSession(page: any) {
           isPickup: true,
           isSeason: false,
           gender: guest.gender || null,
-          genderOverride: overrides.has(guest.id),
+          genderOverride: overrides.has(guest.id) || !!guest.gender_override_at,
         })),
     ]),
   ]

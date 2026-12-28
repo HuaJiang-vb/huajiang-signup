@@ -1,6 +1,8 @@
 import { supabase } from '~/utils/supabase'
 import { invokeLineFunction } from '~/services/edgeFunctionClient'
 import { fetchActivityDates, groupActivityDates } from '~/services/activityDateService'
+import { sessionVacancy } from '../../supabase/functions/_shared/activity-vacancy.ts'
+import { GENDER_BALANCE_START_DATE } from '../../supabase/functions/_shared/pickup-placement.ts'
 
 const ACTIVITY_FORM_FIELDS =
   'id, created_at, title, location, start_time, end_time, season_fee_per_session, pickup_fee_per_session, ac_fee, single_capacity, season_enabled, season_include_ac, season_total_fee, season_capacity, season_open_date, season_open_time, season_deadline_type, season_close_date, season_close_time, season_late_enabled, season_late_total_fee, season_late_open_date, season_late_open_time, season_late_deadline_type, season_late_close_date, season_late_close_time, pickup_open_days_before, pickup_open_time, pickup_deadline_type, pickup_close_days_before, pickup_close_time, game_type, ac_enabled, ac_months, ac_fee_per_session, pickup_label, reminder_enabled, reminder_days_before, reminder_time, season_half_year_total_fee, season_half_year_fee_per_session'
@@ -63,7 +65,30 @@ export async function listGroupActivitySessions(segment, { limit, cursor, now })
     p_cursor_activity_date_id: cursor?.activity_date_id ?? null,
   })
   if (error) throw error
-  return data || []
+  const sessions = data || []
+  return segment === 'upcoming' ? Promise.all(sessions.map(withGenderHeldSeat)) : sessions
+}
+
+// list_activities 的 occupied_count 是單純人頭數，候補的人也算在內。
+// 最後 1 個名額因為男女平均而保留時，人頭數已滿但其實還缺 1 人，
+// 所以看起來額滿的場次改用公開名單與活動頁相同的規則重算。
+async function withGenderHeldSeat(session) {
+  const capacity = Number(session.single_capacity)
+  const mayHoldSeat = capacity > 0 && capacity % 2 === 0 && session.occupied_count >= capacity && session.activity_date >= GENDER_BALANCE_START_DATE
+  if (!mayHoldSeat) return session
+  try {
+    const { data: page, error } = await supabase.rpc('get_public_registration_roster', {
+      p_activity_id: session.season_id,
+      p_activity_date_id: session.activity_date_id,
+      p_season_page: false,
+    })
+    if (error) throw error
+    if (!page?.activity) return session
+    return { ...session, occupied_count: capacity - sessionVacancy(page) }
+  } catch (error) {
+    console.warn('Unable to recalculate session vacancy', error)
+    return session
+  }
 }
 
 export async function getLatestActivitySession(now = new Date()) {
