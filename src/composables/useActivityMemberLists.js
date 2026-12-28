@@ -3,6 +3,11 @@ import { pickupGuestPriorityCutoff, priorityPromotedParticipants, sortPickupPart
 import { placePickupParticipants } from '../../supabase/functions/_shared/pickup-placement.ts'
 import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff } from '~/utils/seasonPlan'
 
+// 臨打（群內臨打報名與群外朋友）暫時統一使用同一張頭像；季打成員維持自己的 LINE 頭像。
+function pickupAvatar() {
+  return `${import.meta.env?.BASE_URL ?? '/'}images/pickup-avatar.jpg`
+}
+
 function formatRegistrationTime(isoString) {
   if (!isoString) return ''
   const d = new Date(isoString)
@@ -36,6 +41,7 @@ function guestEntry(reg, guest) {
   return {
     name: guest.name || '群外',
     badge: (guest.name || '群').charAt(0),
+    image: pickupAvatar(),
     time: formatRegistrationTime(ts),
     addedBy: reg.display_name,
     _ts: ts,
@@ -50,11 +56,11 @@ function guestEntry(reg, guest) {
   }
 }
 
-function cancelledSelfEntry(reg) {
+function cancelledSelfEntry(reg, isPickup) {
   return {
     name: reg.display_name,
     badge: reg.display_name.charAt(0),
-    image: reg.picture_url || null,
+    image: isPickup ? pickupAvatar() : reg.picture_url || null,
     time: formatRegistrationTime(reg.cancelled_at),
     _ts: reg.cancelled_at,
   }
@@ -64,6 +70,7 @@ function cancelledGuestEntry(reg, guest) {
   return {
     name: guest.name || '群外',
     badge: (guest.name || '群').charAt(0),
+    image: pickupAvatar(),
     time: formatRegistrationTime(guest.cancelled_at),
     addedBy: reg.display_name,
     _ts: guest.cancelled_at,
@@ -103,7 +110,7 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
 
     registrations.value.forEach(reg => {
       if (!reg.cancelled_at && reg.is_self_registration) {
-        members.push(registrationSelfEntry(reg, 'self', reg.created_at, memberGenders.value, { genderOverride: !!reg.gender_override_at }))
+        members.push(registrationSelfEntry(reg, 'self', reg.created_at, memberGenders.value, { genderOverride: !!reg.gender_override_at, image: pickupAvatar() }))
       }
 
       ;(reg.guests || []).forEach(guest => {
@@ -143,12 +150,12 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
     const latestCancelledByUser = new Map()
     cancelledRegistrations.value.forEach(reg => {
       if (!reg.is_self_registration) return
-      if (!reg.user_id) return members.push(cancelledSelfEntry(reg))
+      if (!reg.user_id) return members.push(cancelledSelfEntry(reg, activityType.value !== 'season'))
       if (activeUserIds.has(reg.user_id)) return
       const latest = latestCancelledByUser.get(reg.user_id)
       if (!latest || new Date(reg.cancelled_at) > new Date(latest.cancelled_at)) latestCancelledByUser.set(reg.user_id, reg)
     })
-    latestCancelledByUser.forEach(reg => members.push(cancelledSelfEntry(reg)))
+    latestCancelledByUser.forEach(reg => members.push(cancelledSelfEntry(reg, activityType.value !== 'season')))
     ;[...registrations.value, ...seasonRegistrations.value].forEach(reg => {
       ;(reg.guests || [])
         .filter(guest => guest.cancelled_at)
