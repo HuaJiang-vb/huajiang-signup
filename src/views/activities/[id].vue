@@ -356,8 +356,8 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 .hero {
   position: relative;
   background: transparent;
-  padding: 78px 16px 92px;
-  min-height: 219px;
+  padding: 50px 16px 92px;
+  min-height: 191px;
   overflow: hidden;
 }
 
@@ -377,8 +377,8 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 .hero-cat {
   position: absolute;
   right: 18px;
-  bottom: 52px;
-  width: 158px;
+  bottom: 59px;
+  width: 128px;
   height: auto;
   z-index: 1;
   pointer-events: none;
