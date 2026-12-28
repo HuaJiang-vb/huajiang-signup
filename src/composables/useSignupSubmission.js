@@ -33,6 +33,7 @@ export function useSignupSubmission({
   setSignupOpen,
   seasonCancelOpen,
   seasonPlanOpen,
+  getWaitlistNotice = () => '',
 }) {
   const isSubmitting = ref(false)
   // 一季 + 後季的人要指定取消哪一個方案；null 表示取消全部季打報名。
@@ -51,8 +52,11 @@ export function useSignupSubmission({
     return pageKey === getPageKey() ? refreshed : null
   }
 
+  // 名單同步後才知道這次報名有沒有因為性別不符排到候補，有的話一併說明原因。
   function withRefreshNotice(copy, refreshed) {
-    return refreshed ? copy : `${copy} 名單暫時未同步，請稍後重新整理。`
+    if (!refreshed) return `${copy} 名單暫時未同步，請稍後重新整理。`
+    const notice = getWaitlistNotice()
+    return notice ? `${copy}${notice}` : copy
   }
 
   async function submitSignup() {

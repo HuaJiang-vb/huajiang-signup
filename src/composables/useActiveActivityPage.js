@@ -74,6 +74,17 @@ export function useActiveActivityPage() {
   })
 
   const feedback = usePageFeedback()
+  // 自己或自己帶的群外朋友因為性別不符排到候補時，送出報名後的對話框要說明原因。
+  function getWaitlistNotice() {
+    const registrationId = myRegistration.value?.id
+    if (!registrationId) return ''
+    const held = memberList.value.filter(member => member._regId === registrationId && member.waitlistReason)
+    if (!held.length) return ''
+    const names = held.map(member => (member._memberType === 'guest' ? `「${member.name}」` : '你')).join('、')
+    const neededGender = held[0].waitlistReason === '缺男' ? '男生' : '女生'
+    return `為了讓兩隊男女人數平均，剩下的 1 個名額保留給${neededGender}，所以${names}目前排在候補。若開打前仍沒有${neededGender}報名，主揪可以直接幫忙補上。`
+  }
+
   const signupInteraction = useSignupInteraction({
     identity: liffStore,
     snapshot,
@@ -84,6 +95,7 @@ export function useActiveActivityPage() {
     adminMode,
     feedback,
     writeRegistration: body => invokeRegistrationAction(liffStore, body),
+    getWaitlistNotice,
   })
 
   const viewModels = useActiveActivityViewModels({

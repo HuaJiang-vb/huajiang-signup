@@ -48,8 +48,13 @@ const props = defineProps({
 
 const emit = defineEmits(['change', 'remove', 'toggle-payment', 'promote'])
 
+const SWIPE_BUTTON_WIDTH = 72
 const canSwipe = computed(() => props.isAdmin && !props.adminMode)
-const { getOffset, closeRow, resetRows, rowStyle, onTouchStart, onTouchMove, onTouchEnd } = useSwipeRows(() => canSwipe.value)
+const { getOffset, closeRow, resetRows, rowStyle, onTouchStart, onTouchMove, onTouchEnd } = useSwipeRows(
+  () => canSwipe.value,
+  // 因性別不符而候補的人，左滑時「移除」右邊多一顆「補上」。
+  index => (props.members[index]?.canPromote ? SWIPE_BUTTON_WIDTH * 2 : SWIPE_BUTTON_WIDTH)
+)
 const failedAvatarKeys = ref(new Set())
 
 watch(
@@ -76,6 +81,11 @@ function handleRemove(member, index) {
   closeRow(index)
   emit('remove', member)
 }
+
+function handlePromote(member, index) {
+  closeRow(index)
+  emit('promote', member)
+}
 </script>
 
 <template>
@@ -101,7 +111,26 @@ function handleRemove(member, index) {
           <span class="waitlist-divider-label">候補</span>
         </div>
         <div class="swipe-row-container">
-          <button v-show="canSwipe && getOffset(index) < 0" class="swipe-delete-btn" type="button" aria-label="`移除 ${member.name}`" @click="handleRemove(member, index)">移除</button>
+          <button
+            v-show="canSwipe && getOffset(index) < 0"
+            class="swipe-delete-btn"
+            :class="{ 'has-promote': member.canPromote }"
+            type="button"
+            :aria-label="`移除 ${member.name}`"
+            @click="handleRemove(member, index)"
+          >
+            移除
+          </button>
+          <button
+            v-if="member.canPromote"
+            v-show="canSwipe && getOffset(index) < 0"
+            class="swipe-promote-btn"
+            type="button"
+            :aria-label="`將 ${member.name} 補上`"
+            @click="handlePromote(member, index)"
+          >
+            補上
+          </button>
           <div
             class="row activity-member-row"
             :style="canSwipe ? rowStyle(index) : undefined"
@@ -137,10 +166,7 @@ function handleRemove(member, index) {
               </span>
             </div>
             <div v-if="member.isPriority && !adminMode" class="status-tag activity-member-status is-priority">優先</div>
-            <div v-show="member.status && !adminMode" class="status-tag activity-member-status">
-              {{ member.status }}<template v-if="member.waitlistReason">・{{ member.waitlistReason }}</template>
-            </div>
-            <button v-if="isAdmin && !adminMode && member.canPromote" class="promote-btn" type="button" :aria-label="`將 ${member.name} 補上`" @click.stop="emit('promote', member)">補上</button>
+            <div v-show="member.status && !adminMode" class="status-tag activity-member-status">{{ member.status }}</div>
             <div v-if="isAdmin && member.seasonPlan && !adminMode" class="season-plan-tag" :class="`is-${normalizeSeasonPlan(member.seasonPlan)}`">
               {{ seasonPlanLabel(member.seasonPlan) }}
             </div>
@@ -300,18 +326,6 @@ function handleRemove(member, index) {
   text-align: center;
 }
 
-.promote-btn {
-  flex: 0 0 auto;
-  min-height: 32px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--primary-700);
-  color: var(--neutral-0);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-}
-
 .activity-member-status.is-priority {
   background: var(--secondary-100);
   color: #a67a1f;
@@ -383,6 +397,26 @@ function handleRemove(member, index) {
   bottom: 0;
   width: 72px;
   background: #d14343;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 0 6px 6px 0;
+  z-index: 1;
+}
+
+/* 有「補上」時移除往左讓一格，補上貼在最右邊 */
+.swipe-delete-btn.has-promote {
+  right: 72px;
+  border-radius: 0;
+}
+
+.swipe-promote-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 72px;
+  background: var(--primary-700);
   color: #fff;
   font-size: 14px;
   font-weight: 600;

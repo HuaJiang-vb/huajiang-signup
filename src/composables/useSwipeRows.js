@@ -3,7 +3,8 @@ import { ref } from 'vue'
 const SWIPE_OPEN_WIDTH = 72
 const SWIPE_DIRECTION_THRESHOLD = 5
 
-export function useSwipeRows(canSwipe = () => true) {
+// 往左滑露出右側按鈕；getOpenWidth(index) 可依列決定滑開的寬度（例如有兩顆按鈕的列）。
+export function useSwipeRows(canSwipe = () => true, getOpenWidth = () => SWIPE_OPEN_WIDTH) {
   const rowOffsets = ref({})
   const activeDrag = ref(null)
 
@@ -52,7 +53,7 @@ export function useSwipeRows(canSwipe = () => true) {
 
     if (drag.direction !== 'h') return
     event.preventDefault()
-    rowOffsets.value[index] = Math.min(0, Math.max(dx, -SWIPE_OPEN_WIDTH))
+    rowOffsets.value[index] = Math.min(0, Math.max(dx, -getOpenWidth(index)))
   }
 
   function onTouchEnd(index) {
@@ -60,7 +61,8 @@ export function useSwipeRows(canSwipe = () => true) {
     if (!canSwipe() || drag?.index !== index) return
 
     if (drag.direction === 'h') {
-      rowOffsets.value[index] = getOffset(index) < -(SWIPE_OPEN_WIDTH / 2) ? -SWIPE_OPEN_WIDTH : 0
+      const openWidth = getOpenWidth(index)
+      rowOffsets.value[index] = getOffset(index) < -(openWidth / 2) ? -openWidth : 0
     }
     activeDrag.value = null
   }

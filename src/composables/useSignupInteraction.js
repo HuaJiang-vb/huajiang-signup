@@ -10,7 +10,7 @@ const SEASON_PLAN_ORDER = [SEASON_PLAN_QUARTER, SEASON_PLAN_LATE_QUARTER, SEASON
 
 // The page snapshot owns reads and refresh ordering. This module owns one member's
 // signup decisions and interaction, including form state, dialogs, and write results.
-export function useSignupInteraction({ identity, snapshot, activityType, isAdmin, nowTick, isLoading, adminMode, feedback, writeRegistration }) {
+export function useSignupInteraction({ identity, snapshot, activityType, isAdmin, nowTick, isLoading, adminMode, feedback, writeRegistration, getWaitlistNotice }) {
   const { activityData, resolvedDate, myRegistration, mySeasonRegistration, mySeasonRegistrations } = snapshot
 
   const mySeasonPlans = computed(() => {
@@ -84,6 +84,7 @@ export function useSignupInteraction({ identity, snapshot, activityType, isAdmin
     setSignupOpen: dialogs.setSignupOpen,
     seasonCancelOpen: dialogs.seasonCancelOpen,
     seasonPlanOpen: dialogs.seasonPlanOpen,
+    getWaitlistNotice,
   })
   const showFooterCta = computed(() => !isLoading.value && activityType.value !== 'ended' && !adminMode.value)
   const ctaDisabled = computed(() => isSeasonRegistrationClosed.value && !hasSubmittedSignup.value)

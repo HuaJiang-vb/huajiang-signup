@@ -116,7 +116,7 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
     const cutoff = pickupGuestPriorityCutoff(resolvedDate.value, activityData.value?.pickup_open_days_before, activityData.value?.pickup_open_time)
     const promoted = priorityPromotedParticipants(members, cutoff)
     // 最後 1 個名額只留給能讓男女都成雙的性別，性別不符的人排在候補；
-    // 名額還空著時主揪可以把他補上（canPromote），候補標籤也會寫出原因（waitlistReason）。
+    // 名額還空著時主揪可以把他補上（canPromote），送出報名後也會用對話框說明原因（waitlistReason）。
     const placement = placePickupParticipants(sortPickupParticipants(members, cutoff), capacity, resolvedDate.value)
     const seatOpen = placement.confirmed.length < capacity
     const toMember = (entry, waitlisted) => {
