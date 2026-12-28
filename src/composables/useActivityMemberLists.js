@@ -3,9 +3,14 @@ import { pickupGuestPriorityCutoff, priorityPromotedParticipants, sortPickupPart
 import { placePickupParticipants } from '../../supabase/functions/_shared/pickup-placement.ts'
 import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff } from '~/utils/seasonPlan'
 
-// 臨打（群內臨打報名與群外朋友）暫時統一使用同一張頭像；季打成員維持自己的 LINE 頭像。
-function pickupAvatar() {
-  return `${import.meta.env?.BASE_URL ?? '/'}images/pickup-avatar.jpg`
+// 臨打（群內臨打報名與群外朋友）從動物頭像中挑一張；季打成員維持自己的 LINE 頭像。
+// 以固定的 key 計算，同一個人在每個人的畫面、每次重新整理都是同一隻。
+const pickupAvatarFiles = ['cat.jpg', 'koala.webp', 'penguin.webp', 'capybara.webp', 'rabbit.webp', 'shiba.webp']
+
+function pickupAvatar(key) {
+  let hash = 0
+  for (const char of String(key ?? '')) hash = (hash * 31 + char.codePointAt(0)) >>> 0
+  return `${import.meta.env?.BASE_URL ?? '/'}images/pickup-avatars/${pickupAvatarFiles[hash % pickupAvatarFiles.length]}`
 }
 
 function formatRegistrationTime(isoString) {
@@ -41,7 +46,7 @@ function guestEntry(reg, guest) {
   return {
     name: guest.name || '群外',
     badge: (guest.name || '群').charAt(0),
-    image: pickupAvatar(),
+    image: pickupAvatar(guest.id ?? `${reg.id}-${guest.name}`),
     time: formatRegistrationTime(ts),
     addedBy: reg.display_name,
     _ts: ts,
@@ -60,7 +65,7 @@ function cancelledSelfEntry(reg, isPickup) {
   return {
     name: reg.display_name,
     badge: reg.display_name.charAt(0),
-    image: isPickup ? pickupAvatar() : reg.picture_url || null,
+    image: isPickup ? pickupAvatar(reg.display_name) : reg.picture_url || null,
     time: formatRegistrationTime(reg.cancelled_at),
     _ts: reg.cancelled_at,
   }
@@ -70,7 +75,7 @@ function cancelledGuestEntry(reg, guest) {
   return {
     name: guest.name || '群外',
     badge: (guest.name || '群').charAt(0),
-    image: pickupAvatar(),
+    image: pickupAvatar(guest.id ?? `${reg.id}-${guest.name}`),
     time: formatRegistrationTime(guest.cancelled_at),
     addedBy: reg.display_name,
     _ts: guest.cancelled_at,
@@ -110,7 +115,7 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
 
     registrations.value.forEach(reg => {
       if (!reg.cancelled_at && reg.is_self_registration) {
-        members.push(registrationSelfEntry(reg, 'self', reg.created_at, memberGenders.value, { genderOverride: !!reg.gender_override_at, image: pickupAvatar() }))
+        members.push(registrationSelfEntry(reg, 'self', reg.created_at, memberGenders.value, { genderOverride: !!reg.gender_override_at, image: pickupAvatar(reg.display_name) }))
       }
 
       ;(reg.guests || []).forEach(guest => {
