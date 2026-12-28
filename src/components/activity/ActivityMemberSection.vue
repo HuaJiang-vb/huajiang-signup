@@ -172,7 +172,7 @@ function handleRemove(member, index) {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 16px;
+  margin: -2px 0 16px;
 }
 
 .activity-segment-tab {
