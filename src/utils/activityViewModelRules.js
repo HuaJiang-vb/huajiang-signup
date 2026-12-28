@@ -24,3 +24,12 @@ export function getGenderNeeds(vacancy, genderCounts, confirmedCount) {
   if (sameGender < 0 || sameGender % 2 !== 0) return null
   return { male: needMale, female: needFemale, sameGender }
 }
+
+// 報名按鈕下方的缺額說明，例如「缺 1 男 1 女、同性別 2 人」。
+export function formatGenderNeeds(needs) {
+  if (!needs) return ''
+  const single = [needs.male ? `${needs.male} 男` : '', needs.female ? `${needs.female} 女` : ''].filter(Boolean).join(' ')
+  const pair = needs.sameGender ? `同性別 ${needs.sameGender} 人` : ''
+  const text = [single, pair].filter(Boolean).join('、')
+  return text ? `缺${single ? ' ' : ''}${text}` : ''
+}

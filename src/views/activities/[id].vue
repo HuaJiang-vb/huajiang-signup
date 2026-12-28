@@ -13,6 +13,8 @@ import { useActiveActivityPage } from '~/composables/useActiveActivityPage'
 
 const { navigation, activity, summary, members, signup, dialogs, admin, elementRefs, actions } = useActiveActivityPage()
 const { router } = navigation
+// 有報名按鈕時，男女人數與缺額顯示在按鈕下方，名單上方不再重複。
+const showFooterGender = computed(() => signup.showFooterCta && members.showGenderFooter)
 const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageTheme?.heroCatImage || 'images/cat-hide.png'))
 </script>
 
@@ -74,8 +76,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
       :tabs="members.segmentTabs"
       :active-segment="members.activeSegment"
       :members="members.filteredMemberList"
-      :gender-counts="members.genderCounts"
-      :gender-needs="members.genderNeeds"
+      :gender-counts="showFooterGender ? null : members.genderCounts"
       :bottom-spacing="members.memberBottomSpacing"
       :is-admin="admin.isAdmin"
       :admin-mode="admin.adminMode"
@@ -117,6 +118,13 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
         <span v-if="signup.isSubmitting" class="button-spinner" aria-hidden="true" />
         {{ signup.ctaLabel }}
       </button>
+      <p v-if="showFooterGender" class="footer-gender">
+        <span>目前 {{ members.genderCounts.male }} 男 {{ members.genderCounts.female }} 女</span>
+        <template v-if="members.genderNeedsText">
+          <span class="footer-gender-separator" aria-hidden="true"></span>
+          <span>{{ members.genderNeedsText }}</span>
+        </template>
+      </p>
     </div>
 
     <ActivitySignupSheet
@@ -434,6 +442,26 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   font-size: 17px;
   font-weight: 500;
   box-shadow: none;
+}
+
+.footer-gender {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+  color: var(--neutral-500);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.footer-gender-separator {
+  width: 1px;
+  height: 14px;
+  background: var(--neutral-300);
 }
 
 .cta-disabled {

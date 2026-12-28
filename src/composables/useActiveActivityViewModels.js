@@ -1,7 +1,7 @@
 import { computed, reactive } from 'vue'
 import { formatTaiwanTime, getTaiwanDateString, getTaiwanWeekday } from '~/utils/taiwanDate'
 import { SEASON_PLAN_LATE_QUARTER, SEASON_PLAN_QUARTER, seasonPlanLabel } from '~/utils/seasonPlan'
-import { getGenderNeeds, getSeasonTabMembers, getVacancyCount } from '~/utils/activityViewModelRules'
+import { formatGenderNeeds, getGenderNeeds, getSeasonTabMembers, getVacancyCount } from '~/utils/activityViewModelRules'
 import { getActivityPageTheme } from '~/config/activityPageThemes'
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
@@ -129,6 +129,8 @@ export function useActiveActivityViewModels({
     const confirmedCount = memberList.value.filter(member => !member.status).length
     return getGenderNeeds(vacancyCount.value, genderCounts.value, confirmedCount)
   })
+  const genderNeedsText = computed(() => formatGenderNeeds(genderNeeds.value))
+  const showGenderFooter = computed(() => activityType.value !== 'season' && genderCounts.value.male + genderCounts.value.female > 0)
   const hasVisibleSectionBelow = computed(() => {
     const showCancelled = cancelledMemberList.value.length > 0 && isRegistrationOpen.value && (activityType.value === 'season' || activeSegment.value === '臨打')
     const showLeave = leaveMemberList.value.length > 0 && activeSegment.value === '季打'
@@ -230,7 +232,8 @@ export function useActiveActivityViewModels({
       segmentTabs,
       filteredMemberList,
       genderCounts,
-      genderNeeds,
+      genderNeedsText,
+      showGenderFooter,
       memberBottomSpacing,
       cancelledMemberList,
       leaveMemberList,
