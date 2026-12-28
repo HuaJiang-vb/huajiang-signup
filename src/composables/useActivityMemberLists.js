@@ -118,7 +118,8 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
       })
     })
 
-    // 開放報名後前 2 小時內，群內成員優先於群外朋友；之後依報名時間排序。
+    // 群內優先規則暫時取消（見 pickupPriority.js），新開放的場次純照報名時間排序。
+    // 暫停前開放的場次：開放報名後前 2 小時內，群內成員優先於群外朋友；之後依報名時間排序。
     // （2026-10-04 12:00 前就開放的場次維持舊規則：優先到星期二 23:59。）
     const cutoff = pickupGuestPriorityCutoff(resolvedDate.value, activityData.value?.pickup_open_days_before, activityData.value?.pickup_open_time)
     const promoted = priorityPromotedParticipants(members, cutoff)

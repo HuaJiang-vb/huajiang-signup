@@ -11,6 +11,9 @@ const TUESDAY = 2
 const FRIDAY = 5
 // 規則從 10 月的場次開始生效；之前的場次維持原本純照報名時間排序，舊名單顯示不變。
 const GUEST_PRIORITY_START_DATE = '2026-10-01'
+// 群內優先暫時取消：這個時間點之後才開放報名的場次（沒有設定開放時間就看活動日）一律依報名時間排序；
+// 已經開放的場次維持原本的排序，名單不會變動。要恢復規則時把這個常數設回 null。
+const GUEST_PRIORITY_PAUSED_FROM = parseTaiwanDateTime('2026-12-28', '00:00')
 
 // 臨打開放報名後的第一個星期二 23:59。
 function firstTuesdayCutoff(activityDate, pickupOpenDaysBefore) {
@@ -29,7 +32,10 @@ export function pickupGuestPriorityCutoff(activityDate, pickupOpenDaysBefore, pi
   if (!activityDate || activityDate < GUEST_PRIORITY_START_DATE) return null
   if (pickupOpenDaysBefore != null && pickupOpenDaysBefore !== '' && pickupOpenTime) {
     const openAt = parseTaiwanDateTime(addTaiwanDays(activityDate, -Number(pickupOpenDaysBefore)), pickupOpenTime)
+    if (GUEST_PRIORITY_PAUSED_FROM && openAt >= GUEST_PRIORITY_PAUSED_FROM) return null
     if (openAt >= SHORT_PRIORITY_OPEN_FROM) return new Date(openAt.getTime() + PRIORITY_WINDOW_MS)
+  } else if (GUEST_PRIORITY_PAUSED_FROM && parseTaiwanDateTime(activityDate, '00:00') >= GUEST_PRIORITY_PAUSED_FROM) {
+    return null
   }
   return firstTuesdayCutoff(activityDate, pickupOpenDaysBefore)
 }

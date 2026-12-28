@@ -36,6 +36,16 @@ Deno.test('activity dates before October 2026 keep pure time order', () => {
   assertEquals(pickupGuestPriorityCutoff('2026-09-27', 7, '20:00:00'), null)
 })
 
+Deno.test('member priority is paused for dates that open from 2026-12-28', () => {
+  // 2027-01-10 提前 10 天（12/31）20:00 開放：暫停群內優先，純照報名時間。
+  assertEquals(pickupGuestPriorityCutoff('2027-01-10', 10, '20:00:00'), null)
+  // 2027-01-03 提前 10 天（12/24）20:00 開放：暫停前已開放，維持 2 小時優先。
+  assertEquals(pickupGuestPriorityCutoff('2027-01-03', 10, '20:00:00')?.toISOString(), '2026-12-24T14:00:00.000Z')
+  // 沒有設定開放時間：看活動日。
+  assertEquals(pickupGuestPriorityCutoff('2027-01-09', null, null), null)
+  assertEquals(pickupGuestPriorityCutoff('2026-12-27', null, null)?.toISOString(), '2026-12-22T16:00:00.000Z')
+})
+
 Deno.test('members registered before the cutoff come before guests; later signups keep time order', () => {
   const cutoff = new Date('2026-09-27T13:00:00.000Z')
   const sorted = sortPickupParticipants(
