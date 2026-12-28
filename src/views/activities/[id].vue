@@ -357,8 +357,8 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   position: relative;
   background: transparent;
   /* 標題在 Logo 下緣（42px）與摘要卡上緣（min-height − 88px）之間上下置中。 */
-  padding: 60px 16px 92px;
-  min-height: 199px;
+  padding: 62px 16px 92px;
+  min-height: 202px;
   overflow: hidden;
 }
 
@@ -375,12 +375,12 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   z-index: 1;
 }
 
-/* 貓咪上緣與導覽列的「管理」按鈕（下緣約 42.5px）至少留 4px；調整大小或頁首高度時要一起確認。 */
+/* 貓咪上緣與導覽列的「管理」按鈕（下緣約 42.5px）至少留 8px；調整大小或頁首高度時要一起確認。 */
 .hero-cat {
   position: absolute;
   right: 18px;
-  bottom: 55px;
-  width: 144px;
+  bottom: 56px;
+  width: 142px;
   height: auto;
   z-index: 1;
   pointer-events: none;
