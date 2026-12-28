@@ -204,6 +204,12 @@ function handleRemove(member, index) {
   box-shadow: 0 10px 20px rgba(201, 150, 81, 0.24);
 }
 
+/* 即將到來的球局頁沿用頁首的青綠色 */
+.hero-upcoming .activity-segment-tab.is-active {
+  background: #1bc4bf;
+  box-shadow: 0 10px 20px rgba(27, 196, 191, 0.24);
+}
+
 /* 12/27 聖誕限定頁沿用通知卡片的金色 */
 .theme-xmas .activity-segment-tab.is-active {
   background: #d5a262;

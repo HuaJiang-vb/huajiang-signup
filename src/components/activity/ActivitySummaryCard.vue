@@ -342,6 +342,11 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick))
   box-shadow: 2px 2px 14px rgba(210, 166, 101, 0.4);
 }
 
+/* 即將到來的球局頁首是青綠色，陰影跟著用同色系。 */
+.hero-upcoming .summary-card--primary {
+  box-shadow: 2px 2px 14px rgba(27, 196, 191, 0.32);
+}
+
 .theme-xmas .summary-card--primary {
   box-shadow: 2px 2px 28px rgba(190, 137, 66, 0.3);
 }
