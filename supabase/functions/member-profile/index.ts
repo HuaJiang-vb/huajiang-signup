@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { attachGenderOverrides } from '../_shared/activity-vacancy.ts'
 import { getTaiwanDateAndHour } from '../_shared/taiwan-date.ts'
 import { corsHeaders, getAuthenticatedProfile, isOrganizer, jsonResponse, normalizeId, readJsonBody, requireOrganizer } from '../_shared/function-utils.ts'
 
@@ -48,6 +49,9 @@ serve(async req => {
         ? await supabase.rpc('get_activity_page', params)
         : await supabase.rpc('get_registration_roster', { ...params, p_season_page: body.seasonPage === true, p_viewer: profile.userId })
       if (error) throw error
+      // 主揪讀的是 get_activity_page 原始資料，沒有「補上」標記，這裡補進去，名單才會把補上的人排進正取。
+      const selectedDateId = organizer ? data?.activity?.selected_activity_date_id : null
+      if (selectedDateId != null) await attachGenderOverrides(supabase, data, selectedDateId)
       return jsonResponse({ page: data }, 200, origin)
     }
 

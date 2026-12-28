@@ -2,14 +2,22 @@ import { pickupGuestPriorityCutoff, sortPickupParticipants } from './pickup-prio
 import { placePickupParticipants } from './pickup-placement.ts'
 import { seasonPlanCoversDate } from './season-plan.ts'
 
-// get_activity_page 不含主揪「補上」標記，計算正取／候補前先補進 page。
+// get_activity_page 不含主揪「補上」標記，計算正取／候補前先補進 page：
+// gender_override_ids 供這裡的名單計算使用，各筆報名與群外的 gender_override_at 供前端（主揪讀到的名單）使用。
 export async function attachGenderOverrides(supabase: any, page: any, activityDateId: number): Promise<void> {
   const [registrations, guests] = await Promise.all(
-    ['registrations', 'registration_guests'].map(table => supabase.from(table).select('id').eq('activity_date_id', activityDateId).is('cancelled_at', null).not('gender_override_at', 'is', null))
+    ['registrations', 'registration_guests'].map(table =>
+      supabase.from(table).select('id, gender_override_at').eq('activity_date_id', activityDateId).is('cancelled_at', null).not('gender_override_at', 'is', null)
+    )
   )
   if (registrations.error) throw registrations.error
   if (guests.error) throw guests.error
-  page.gender_override_ids = [...(registrations.data || []), ...(guests.data || [])].map((row: { id: string }) => row.id)
+  const overrides = new Map<string, string>([...(registrations.data || []), ...(guests.data || [])].map((row: { id: string; gender_override_at: string }) => [row.id, row.gender_override_at]))
+  page.gender_override_ids = [...overrides.keys()]
+  for (const registration of [...(page.pickup_registrations || []), ...(page.season_registrations || [])]) {
+    registration.gender_override_at = overrides.get(registration.id) ?? null
+    for (const guest of registration.guests || []) guest.gender_override_at = overrides.get(guest.id) ?? null
+  }
 }
 
 type SessionParticipant = { name: string; ts: string; isGuest: boolean; isPickup: boolean; isSeason: boolean; gender: string | null; genderOverride: boolean }
