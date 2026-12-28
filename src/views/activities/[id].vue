@@ -85,6 +85,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
       @change="actions.setSegmentTab"
       @remove="actions.handleRemoveRequest"
       @toggle-payment="actions.togglePayment"
+      @promote="actions.handlePromoteRequest"
     />
     <div v-if="activity.isLoading && members.filteredMemberList.length === 0" class="member-skeleton" aria-hidden="true">
       <div v-for="i in 7" :key="i" class="member-skeleton-row">
@@ -167,6 +168,18 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
       :confirm-button-ref="elementRefs.removeConfirmButton"
       @cancel="actions.cancelRemove"
       @confirm="actions.confirmRemove"
+    />
+
+    <UiConfirmDialog
+      :open="dialogs.promoteDialog.open"
+      title="確認補上？"
+      :copy="`「${dialogs.promoteDialog.member?.name ?? ''}」因為性別不符目前在候補。補上後會不看性別直接遞補空著的名額。`"
+      confirm-text="確認補上"
+      tone="warning"
+      z-index="calc(var(--layer-dialog) + 1)"
+      :confirm-button-ref="elementRefs.promoteConfirmButton"
+      @cancel="actions.cancelPromote"
+      @confirm="actions.confirmPromote"
     />
 
     <UiConfirmDialog

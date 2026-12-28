@@ -197,6 +197,9 @@ Fields used by the app:
   null value means this member is currently registered.
 - `paid_court boolean`
 - `paid_ac boolean`
+- `gender_override_at timestamptz, nullable` — set by an organizer's 「補上」
+  (`admin-promote-member`); the pickup registration then ignores the
+  gender-balance rule below. `registration_guests` has the same column.
 - `season_plan text, nullable` — `'quarter'` (一季), `'late-quarter'` (後季) or
   `'half-year'` (半年) for a season registration; it is always null for pickup
   registrations.
@@ -223,6 +226,16 @@ Database invariants:
 - `write_registration_v3` locks the season while it writes. `single_capacity`
   only separates confirmed players from waitlisted players; it never blocks a
   pickup registration. `season_capacity` remains the hard enrollment limit.
+- Confirmed versus waitlisted is not stored. The frontend and Edge Functions
+  derive it with `supabase/functions/_shared/pickup-placement.ts` from the
+  roster order (`pickup-priority.ts`): for dates from
+  `GENDER_BALANCE_START_DATE` with an even `single_capacity`, the last seat is
+  only given to the gender that leaves both male and female counts even;
+  anyone else waits on the waitlist while the seat stays open. Season members
+  and rows with `gender_override_at` skip the rule, and it is not applied
+  while a confirmed participant has no male/female gender. `list_activities`
+  still reports `occupied_count` as a plain head count, so the activity list
+  does not show a seat that is held open this way.
 - A season plan only covers the activity dates inside its own range, decided by
   `season_plan_covers_date(season_plan, activity_date, quarter_cutoff)` with the
   cutoff from `activity_season_quarter_cutoff(season_id)`: the quarter plan
@@ -414,6 +427,9 @@ Roles:
   `season_include_ac` to the `activities` returned by
   `get_my_registration_sources`, so the records page can refund the AC fee for
   leave dates in an AC month.
+- `20261228000000_add_gender_override.sql`: adds `gender_override_at` to
+  `registrations` and `registration_guests` and returns it from
+  `registration_roster_entry` for the organizer's waitlist override.
 - `20261227020000_add_season_ac_months.sql`: adds `seasons.ac_months` (AC on/off
   per month), backfills it from `ac_enabled`, stores it in `write_activity_v5`,
   adds `set_season_ac_month_v1` and `recalculate_season_totals`, and returns

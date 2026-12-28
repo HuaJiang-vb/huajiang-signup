@@ -67,3 +67,15 @@ Deno.test('a season registration can be removed only as a season participant', a
   assertEquals(result.status, 200)
   assertEquals(row.cancelled_at, context.submitTime)
 })
+
+Deno.test('promoting a waitlisted pickup participant records the gender override', async () => {
+  const { row, context, input } = setup()
+  assertEquals((await handleRegistrationAction(context, 'admin-promote-member', { ...input, memberType: 'season_self' })).status, 400)
+  assertEquals(row.gender_override_at, undefined)
+  const result = await handleRegistrationAction(context, 'admin-promote-member', { memberType: 'self', registrationId: targetId, activityDate: '2099-01-01' })
+  assertEquals(result.status, 200)
+  assertEquals(row.gender_override_at, context.submitTime)
+
+  const member = setup('member')
+  await assertRejects(() => handleRegistrationAction(member.context, 'admin-promote-member', member.input), Error, 'forbidden')
+})

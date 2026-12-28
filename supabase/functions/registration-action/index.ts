@@ -2,7 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { corsHeaders, getAuthenticatedProfile, jsonResponse, readJsonBody } from '../_shared/function-utils.ts'
 import { LOCAL_DEV_LOGIN } from '../_shared/local-dev-project.ts'
-import { confirmedPickupNames, sessionVacancy } from '../_shared/activity-vacancy.ts'
+import { attachGenderOverrides, confirmedPickupNames, sessionVacancy } from '../_shared/activity-vacancy.ts'
 import { handleRegistrationAction } from './actionHandlers.ts'
 import type { RegistrationDatabase } from './database.types.ts'
 import { errorMessage } from './errorMessage.ts'
@@ -53,6 +53,7 @@ serve(async req => {
             if (!(await isNextUpcomingActivityDate(supabase, event.activityDate, now))) return
             const page = await fetchLeaveSessionPage(supabase, activityId, event.activityDateId, event.activityDate)
             if (!isLeaveNotificationOpen(page.activity, event.activityDate, now)) return
+            await attachGenderOverrides(supabase, page, event.activityDateId)
             const token = Deno.env.get('LINE_CHANNEL_ACCESS_TOKEN_SUB')
             const groupId = Deno.env.get('LINE_GROUP_ID_NOTIFY')
             if (!token || !groupId) {

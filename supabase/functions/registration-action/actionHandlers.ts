@@ -79,14 +79,16 @@ export async function handleRegistrationAction(context: RegistrationActionContex
     return toActionResult(await cancelSeasonRegistration({ ...context, memberId }, body))
   }
 
-  if (action === 'admin-set-payment' || action === 'admin-remove-member') {
+  if (action === 'admin-set-payment' || action === 'admin-remove-member' || action === 'admin-promote-member') {
     await requireOrganizer(supabase, profile.userId)
     const { activityDate, memberType, field, paid } = body
     const remove = action === 'admin-remove-member'
-    if (memberType !== 'self' && memberType !== 'guest' && memberType !== 'season_self') {
+    // 補上：讓因性別不符而候補的臨打報名不再受性別限制，季打成員本來就不受限制。
+    const promote = action === 'admin-promote-member'
+    if (memberType !== 'self' && memberType !== 'guest' && (promote || memberType !== 'season_self')) {
       return { body: { error: 'invalid_member_type' }, status: 400 }
     }
-    if (!remove && ((field !== 'paid_court' && field !== 'paid_ac') || typeof paid !== 'boolean')) {
+    if (!remove && !promote && ((field !== 'paid_court' && field !== 'paid_ac') || typeof paid !== 'boolean')) {
       return { body: { error: 'invalid_payment' }, status: 400 }
     }
     const targetId = memberType === 'guest' ? body.guestId : body.registrationId
@@ -94,7 +96,7 @@ export async function handleRegistrationAction(context: RegistrationActionContex
       return { body: { error: 'invalid_target_id' }, status: 400 }
     }
     const table = memberType === 'guest' ? 'registration_guests' : 'registrations'
-    const patch = remove ? { cancelled_at: context.submitTime } : { [field as 'paid_court' | 'paid_ac']: paid as boolean }
+    const patch = remove ? { cancelled_at: context.submitTime } : promote ? { gender_override_at: context.submitTime } : { [field as 'paid_court' | 'paid_ac']: paid as boolean }
     let query = supabase.from(table).update(patch).eq('id', targetId).eq('season_id', activityId).is('cancelled_at', null)
     if (memberType === 'season_self') {
       query = query.is('activity_date_id', null)

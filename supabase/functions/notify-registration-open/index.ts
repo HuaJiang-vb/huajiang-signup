@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { rejectUnauthorizedCron } from '../_shared/function-utils.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { attachGenderOverrides } from '../_shared/activity-vacancy.ts'
 import { buildOpenLeaveReminder, listOpenedPickupSessions } from './openLeaveReminder.ts'
 import { deliverNotifications, enqueueNotification, pushScheduledMessage } from '../_shared/scheduled-notifications.ts'
 
@@ -233,6 +234,7 @@ serve(async req => {
               p_activity_date_id: opening.activityDateId,
             })
             if (pageError) throw pageError
+            if (page?.activity) await attachGenderOverrides(supabase, page, opening.activityDateId)
             const message = buildOpenLeaveReminder(opening, page)
             await enqueueNotification(supabase, 'open-leave-reminder', `${opening.seasonId}:${opening.activityDateId}`, message)
           } catch (error) {

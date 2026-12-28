@@ -129,6 +129,7 @@ export function useActiveActivityPage() {
     if (signupInteraction.seasonPlanOpen.value) signupInteraction.seasonPlanOpen.value = false
     else if (signupInteraction.seasonCancelOpen.value) signupInteraction.seasonCancelOpen.value = false
     else if (registrationAdminActions.removeDialog.open) registrationAdminActions.cancelRemove()
+    else if (registrationAdminActions.promoteDialog.open) registrationAdminActions.cancelPromote()
     else if (signupInteraction.leaveConfirmOpen.value) signupInteraction.cancelLeaveConfirm()
     else if (feedback.dialog.open) feedback.close()
     else if (signupInteraction.signupOpen.value) signupInteraction.setSignupOpen(false)
@@ -217,6 +218,7 @@ export function useActiveActivityPage() {
     showAllDatesDialog,
     successDialog: feedback.dialog,
     removeDialog: registrationAdminActions.removeDialog,
+    promoteDialog: registrationAdminActions.promoteDialog,
     leaveConfirmOpen: signupInteraction.leaveConfirmOpen,
     seasonCancelOpen: signupInteraction.seasonCancelOpen,
     seasonCancelPlanLabel: signupInteraction.seasonCancelPlanLabel,
@@ -239,6 +241,7 @@ export function useActiveActivityPage() {
     signupSheetRef: signupInteraction.signupSheetRef,
     successDialogButton: feedback.buttonRef,
     removeConfirmButton: registrationAdminActions.removeConfirmButton,
+    promoteConfirmButton: registrationAdminActions.promoteConfirmButton,
     leaveConfirmButton: signupInteraction.leaveConfirmButton,
   }
 
@@ -252,6 +255,9 @@ export function useActiveActivityPage() {
     handleRemoveRequest: registrationAdminActions.handleRemoveRequest,
     cancelRemove: registrationAdminActions.cancelRemove,
     confirmRemove: registrationAdminActions.confirmRemove,
+    handlePromoteRequest: registrationAdminActions.handlePromoteRequest,
+    cancelPromote: registrationAdminActions.cancelPromote,
+    confirmPromote: registrationAdminActions.confirmPromote,
     cancelLeaveConfirm: signupInteraction.cancelLeaveConfirm,
     confirmLeaveConfirm: signupInteraction.confirmLeaveConfirm,
     updateAcEnabled: registrationAdminActions.updateAcEnabled,

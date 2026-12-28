@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { rejectUnauthorizedCron } from '../_shared/function-utils.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { fetchRegistrationGuests, fetchSeasonRegistrationDateStatuses } from '../_shared/normalized-collection-data.ts'
+import { placePickupParticipants } from '../_shared/pickup-placement.ts'
 import { pickupGuestPriorityCutoff, sortPickupParticipants } from '../_shared/pickup-priority.ts'
 import { getTaiwanDateAndHour } from '../_shared/taiwan-date.ts'
 import { isAcOnForDate } from '../_shared/ac-months.ts'
@@ -58,7 +59,9 @@ async function sendWithGranularFallback(token: string, groupId: string, retryKey
 
 type ConfirmedUser = { userId: string; displayName: string; guestCount: number; guests: Array<{ gender?: string }>; selfInPickup?: boolean }
 
-function registrationMember(registration: { member?: { user_id?: string; display_name?: string } | Array<{ user_id?: string; display_name?: string }> }) {
+type RegistrationMember = { user_id?: string; display_name?: string; gender?: string | null }
+
+function registrationMember(registration: { member?: RegistrationMember | RegistrationMember[] }) {
   const member = Array.isArray(registration.member) ? registration.member[0] : registration.member
   if (!member?.user_id) throw new Error('registration_member_not_found')
   return { ...member, user_id: member.user_id }
@@ -94,7 +97,7 @@ serve(async req => {
         // ── 季打報名 ──────────────────────────────────────────────
         const { data: allSeasonRegs, error: sErr } = await supabase
           .from('registrations')
-          .select('id, member_id, created_at, season_plan, member:members!registrations_member_id_fkey(user_id, display_name)')
+          .select('id, member_id, created_at, season_plan, member:members!registrations_member_id_fkey(user_id, display_name, gender)')
           .eq('season_id', activity.season_id)
           .is('activity_date_id', null)
           .is('cancelled_at', null)
@@ -111,7 +114,7 @@ serve(async req => {
         // ── 臨打報名 ──────────────────────────────────────────────
         const { data: pickupRegs, error: pErr } = await supabase
           .from('registrations')
-          .select('id, member_id, created_at, member:members!registrations_member_id_fkey(user_id, display_name)')
+          .select('id, member_id, created_at, gender_override_at, member:members!registrations_member_id_fkey(user_id, display_name, gender)')
           .eq('season_id', activity.season_id)
           .eq('activity_date_id', targetActivityDate.id)
           .is('cancelled_at', null)
@@ -128,13 +131,16 @@ serve(async req => {
 
         // ── 統一排序與名額計算（對齊前端 useActivityMemberLists 邏輯）──
         // 與前端相同：season + pickup 全部展平後排序（開放報名後前 2 小時內
-        // 群內優先於群外，之後依報名時間），再依 single_capacity 截斷
+        // 群內優先於群外，之後依報名時間），再依 single_capacity 與性別規則分出正取
         type FlatSlot = {
           kind: 'season_self' | 'pickup_self' | 'guest'
           isGuest: boolean
           userId: string
           displayName: string
           ts: string
+          gender: string | null
+          isSeason: boolean
+          genderOverride: boolean
           guestData?: { gender?: string; name?: string }
         }
 
@@ -146,12 +152,21 @@ serve(async req => {
           if (dateStatus?.is_on_leave) continue
           // 同前端：有回歸時間則用回歸時間，否則用 created_at
           const ts = dateStatus?.rejoined_at || reg.created_at
-          mainSlots.push({ kind: 'season_self', isGuest: false, userId: member.user_id, displayName: member.display_name ?? member.user_id, ts })
+          mainSlots.push({ kind: 'season_self', isGuest: false, userId: member.user_id, displayName: member.display_name ?? member.user_id, ts, gender: member.gender ?? null, isSeason: true, genderOverride: false })
         }
 
         for (const reg of pickupRegs ?? []) {
           const member = registrationMember(reg)
-          mainSlots.push({ kind: 'pickup_self', isGuest: false, userId: member.user_id, displayName: member.display_name ?? member.user_id, ts: reg.created_at })
+          mainSlots.push({
+            kind: 'pickup_self',
+            isGuest: false,
+            userId: member.user_id,
+            displayName: member.display_name ?? member.user_id,
+            ts: reg.created_at,
+            gender: member.gender ?? null,
+            isSeason: false,
+            genderOverride: !!reg.gender_override_at,
+          })
         }
 
         for (const guest of guests) {
@@ -163,6 +178,9 @@ serve(async req => {
             userId: member.user_id,
             displayName: member.display_name ?? member.user_id,
             ts: guest.created_at,
+            gender: guest.gender ?? null,
+            isSeason: false,
+            genderOverride: !!guest.gender_override_at,
             guestData: { gender: guest.gender ?? undefined, name: guest.display_name ?? undefined },
           })
         }
@@ -170,7 +188,8 @@ serve(async req => {
         const { data: pickupOpenSetting, error: pickupOpenError } = await supabase.from('seasons').select('pickup_open_days_before, pickup_open_time').eq('id', activity.season_id).maybeSingle()
         if (pickupOpenError) throw pickupOpenError
         const sortedSlots = sortPickupParticipants(mainSlots, pickupGuestPriorityCutoff(targetDate, pickupOpenSetting?.pickup_open_days_before ?? null, pickupOpenSetting?.pickup_open_time ?? null))
-        const confirmedSlots = totalCapacity > 0 ? sortedSlots.slice(0, totalCapacity) : sortedSlots
+        // 與前端相同：最後 1 個名額只留給能讓男女都成雙的性別（_shared/pickup-placement.ts）。
+        const confirmedSlots = placePickupParticipants(sortedSlots, totalCapacity, targetDate).confirmed
 
         // ── 重組 confirmedSeason / confirmedPickup ─────────────────
         const confirmedSeason: ConfirmedUser[] = []

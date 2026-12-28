@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { pickupGuestPriorityCutoff, priorityPromotedParticipants, sortPickupParticipants } from '~/utils/pickupPriority'
+import { placePickupParticipants } from '../../supabase/functions/_shared/pickup-placement.ts'
 import { normalizeSeasonPlan, seasonPlanCoversDateAtCutoff, seasonQuarterCutoff } from '~/utils/seasonPlan'
 
 function formatRegistrationTime(isoString) {
@@ -43,6 +44,7 @@ function guestEntry(reg, guest) {
     _memberType: 'guest',
     _guestId: guest.id,
     isGuest: true,
+    genderOverride: !!guest.gender_override_at,
     paidCourt: guest.paid_court ?? false,
     paidAc: guest.paid_ac ?? false,
   }
@@ -101,7 +103,7 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
 
     registrations.value.forEach(reg => {
       if (!reg.cancelled_at && reg.is_self_registration) {
-        members.push(registrationSelfEntry(reg, 'self', reg.created_at, memberGenders.value))
+        members.push(registrationSelfEntry(reg, 'self', reg.created_at, memberGenders.value, { genderOverride: !!reg.gender_override_at }))
       }
 
       ;(reg.guests || []).forEach(guest => {
@@ -113,10 +115,23 @@ export function useActivityMemberLists({ activityData, activityType, resolvedDat
     // （2026-10-04 12:00 前就開放的場次維持舊規則：優先到星期二 23:59。）
     const cutoff = pickupGuestPriorityCutoff(resolvedDate.value, activityData.value?.pickup_open_days_before, activityData.value?.pickup_open_time)
     const promoted = priorityPromotedParticipants(members, cutoff)
-    return sortPickupParticipants(members, cutoff).map((entry, index) => {
-      const { _ts, isGuest, ...member } = entry
-      return { ...member, isPriority: promoted.has(entry), status: index >= capacity ? '候補' : undefined }
-    })
+    // 最後 1 個名額只留給能讓男女都成雙的性別，性別不符的人排在候補；
+    // 名額還空著時主揪可以把他補上（canPromote），候補標籤也會寫出原因（waitlistReason）。
+    const placement = placePickupParticipants(sortPickupParticipants(members, cutoff), capacity, resolvedDate.value)
+    const seatOpen = placement.confirmed.length < capacity
+    const toMember = (entry, waitlisted) => {
+      const { _ts, isGuest, genderOverride, ...member } = entry
+      // 因性別不符而候補：空著的名額缺的是另一個性別。
+      const heldForGender = waitlisted && seatOpen && placement.genderHeld.has(entry)
+      return {
+        ...member,
+        isPriority: promoted.has(entry),
+        status: waitlisted ? '候補' : undefined,
+        waitlistReason: heldForGender ? (entry.gender === 'female' ? '缺男' : '缺女') : undefined,
+        canPromote: heldForGender,
+      }
+    }
+    return [...placement.confirmed.map(entry => toMember(entry, false)), ...placement.waitlisted.map(entry => toMember(entry, true))]
   })
 
   const cancelledMemberList = computed(() => {

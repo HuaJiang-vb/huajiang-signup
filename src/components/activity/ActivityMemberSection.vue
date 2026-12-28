@@ -46,7 +46,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['change', 'remove', 'toggle-payment'])
+const emit = defineEmits(['change', 'remove', 'toggle-payment', 'promote'])
 
 const canSwipe = computed(() => props.isAdmin && !props.adminMode)
 const { getOffset, closeRow, resetRows, rowStyle, onTouchStart, onTouchMove, onTouchEnd } = useSwipeRows(() => canSwipe.value)
@@ -137,7 +137,10 @@ function handleRemove(member, index) {
               </span>
             </div>
             <div v-if="member.isPriority && !adminMode" class="status-tag activity-member-status is-priority">優先</div>
-            <div v-show="member.status && !adminMode" class="status-tag activity-member-status">{{ member.status }}</div>
+            <div v-show="member.status && !adminMode" class="status-tag activity-member-status">
+              {{ member.status }}<template v-if="member.waitlistReason">・{{ member.waitlistReason }}</template>
+            </div>
+            <button v-if="isAdmin && !adminMode && member.canPromote" class="promote-btn" type="button" :aria-label="`將 ${member.name} 補上`" @click.stop="emit('promote', member)">補上</button>
             <div v-if="isAdmin && member.seasonPlan && !adminMode" class="season-plan-tag" :class="`is-${normalizeSeasonPlan(member.seasonPlan)}`">
               {{ seasonPlanLabel(member.seasonPlan) }}
             </div>
@@ -295,6 +298,18 @@ function handleRemove(member, index) {
   font-size: 12px;
   line-height: 1;
   text-align: center;
+}
+
+.promote-btn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--primary-700);
+  color: var(--neutral-0);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .activity-member-status.is-priority {

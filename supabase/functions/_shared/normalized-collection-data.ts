@@ -20,6 +20,7 @@ type RegistrationGuest = {
   cancelled_at: string | null
   paid_court: boolean
   paid_ac: boolean
+  gender_override_at: string | null
 }
 
 function uniqueIds(ids: Array<number | string | null | undefined>) {
@@ -68,7 +69,7 @@ export async function fetchSeasonRegistrationDateStatuses(supabase: any, registr
 export async function fetchRegistrationGuests(supabase: any, activityDateId: number) {
   const { data, error } = await supabase
     .from('registration_guests')
-    .select('id, activity_date_id, invited_by, display_name, gender, created_at, cancelled_at, paid_court, paid_ac')
+    .select('id, activity_date_id, invited_by, display_name, gender, created_at, cancelled_at, paid_court, paid_ac, gender_override_at')
     .eq('activity_date_id', activityDateId)
     .is('cancelled_at', null)
     .order('created_at', { ascending: true })

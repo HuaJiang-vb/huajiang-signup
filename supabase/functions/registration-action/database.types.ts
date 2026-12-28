@@ -27,6 +27,7 @@ export type RegistrationDatabase = {
         paid_court: boolean
         paid_ac: boolean
         season_plan: string | null
+        gender_override_at: string | null
       }>
       registration_guests: Table<{
         id: string
@@ -39,6 +40,7 @@ export type RegistrationDatabase = {
         cancelled_at: string | null
         paid_court: boolean
         paid_ac: boolean
+        gender_override_at: string | null
       }>
       activity_dates: Table<{ id: number; season_id: number; activity_date: string }>
     }

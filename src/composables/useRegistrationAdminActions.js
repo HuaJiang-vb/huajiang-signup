@@ -17,6 +17,8 @@ export function useRegistrationAdminActions({
 }) {
   const removeDialog = reactive({ open: false, member: null })
   const removeConfirmButton = ref(null)
+  const promoteDialog = reactive({ open: false, member: null })
+  const promoteConfirmButton = ref(null)
 
   async function togglePayment(member, field) {
     try {
@@ -84,6 +86,49 @@ export function useRegistrationAdminActions({
     }
   }
 
+  function handlePromoteRequest(member) {
+    promoteDialog.member = member
+    promoteDialog.open = true
+    focusElement(promoteConfirmButton)
+  }
+
+  function cancelPromote() {
+    promoteDialog.open = false
+    promoteDialog.member = null
+  }
+
+  // 補上：讓因性別不符而候補的人不再受性別限制，直接遞補空著的名額。
+  async function confirmPromote() {
+    const member = promoteDialog.member
+    promoteDialog.open = false
+    promoteDialog.member = null
+    if (!member || (member._memberType !== 'self' && member._memberType !== 'guest')) return
+    const pageKey = getPageKey()
+    try {
+      await invokeRegistrationAction(liffStore, {
+        action: 'admin-promote-member',
+        activityId: activityData.value?.id,
+        activityDate: getActivityDate(),
+        registrationId: member._regId || null,
+        memberType: member._memberType,
+        guestId: member._guestId,
+      })
+    } catch {
+      if (pageKey === getPageKey()) {
+        setSuccessDialogOpen(true, { title: '補上失敗', copy: '請稍後再試。', buttonText: '確認' })
+      }
+      return
+    }
+
+    if (pageKey === getPageKey()) {
+      try {
+        await fetchRegistrations()
+      } catch {
+        // The snapshot marks the current list stale after a failed read.
+      }
+    }
+  }
+
   async function updateAcEnabled(enabled) {
     const activityId = getActivityId() || activityData.value?.id
     // 冷氣以月為單位：切換的是這個場次所在的月份。
@@ -107,6 +152,11 @@ export function useRegistrationAdminActions({
     handleRemoveRequest,
     cancelRemove,
     confirmRemove,
+    promoteDialog,
+    promoteConfirmButton,
+    handlePromoteRequest,
+    cancelPromote,
+    confirmPromote,
     updateAcEnabled,
   }
 }
