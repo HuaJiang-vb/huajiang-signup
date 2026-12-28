@@ -75,6 +75,7 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
       :active-segment="members.activeSegment"
       :members="members.filteredMemberList"
       :gender-counts="members.genderCounts"
+      :gender-needs="members.genderNeeds"
       :bottom-spacing="members.memberBottomSpacing"
       :is-admin="admin.isAdmin"
       :admin-mode="admin.adminMode"

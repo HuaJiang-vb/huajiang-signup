@@ -11,3 +11,16 @@ export function getVacancyCount(activityType, capacity, members) {
   const confirmedCount = members.filter(member => !member.status).length
   return Math.max(0, (activityType === 'season' ? Number(capacity) : (capacity ?? 0)) - confirmedCount)
 }
+
+// 男女人數都要是雙數（兩隊男女平均）：把缺額拆成「要 1 男」「要 1 女」與「同性別成對」的名額。
+// 有人未填性別或名額湊不成雙時無法判斷，回傳 null 不顯示。
+export function getGenderNeeds(vacancy, genderCounts, confirmedCount) {
+  if (!Number.isInteger(vacancy) || vacancy <= 0 || !genderCounts) return null
+  const { male, female } = genderCounts
+  if (male + female !== confirmedCount) return null
+  const needMale = male % 2
+  const needFemale = female % 2
+  const sameGender = vacancy - needMale - needFemale
+  if (sameGender < 0 || sameGender % 2 !== 0) return null
+  return { male: needMale, female: needFemale, sameGender }
+}

@@ -20,6 +20,10 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  genderNeeds: {
+    type: Object,
+    default: null,
+  },
   version: {
     type: String,
     default: '',
@@ -51,6 +55,11 @@ const emit = defineEmits(['change', 'remove', 'toggle-payment'])
 const canSwipe = computed(() => props.isAdmin && !props.adminMode)
 const { getOffset, closeRow, resetRows, rowStyle, onTouchStart, onTouchMove, onTouchEnd } = useSwipeRows(() => canSwipe.value)
 const failedAvatarKeys = ref(new Set())
+// 有缺額標籤時每個分頁都顯示；否則維持只在「報名成功」分頁顯示男女人數。
+const showGenderSummary = computed(() => {
+  if (!props.genderCounts || props.genderCounts.male + props.genderCounts.female <= 0) return false
+  return Boolean(props.genderNeeds) || props.activeSegment === '報名成功'
+})
 
 watch(
   () => props.members,
@@ -94,7 +103,14 @@ function handleRemove(member, index) {
         {{ tab }}
       </button>
     </div>
-    <p v-if="activeSegment === '報名成功' && genderCounts && genderCounts.male + genderCounts.female > 0" class="gender-summary">目前 {{ genderCounts.male }} 男 {{ genderCounts.female }} 女</p>
+    <div v-if="showGenderSummary" class="gender-summary">
+      <p class="gender-summary-count">目前 {{ genderCounts.male }} 男 {{ genderCounts.female }} 女</p>
+      <ul v-if="genderNeeds" class="gender-needs" aria-label="還缺的名額">
+        <li v-if="genderNeeds.male" class="gender-need">{{ genderNeeds.male }} 男</li>
+        <li v-if="genderNeeds.female" class="gender-need">{{ genderNeeds.female }} 女</li>
+        <li v-if="genderNeeds.sameGender" class="gender-need">{{ genderNeeds.sameGender }} 人同性別</li>
+      </ul>
+    </div>
     <div class="list activity-member-list">
       <template v-for="(member, index) in members" :key="`${member.name}-${index}`">
         <div v-if="member.status === '候補' && (index === 0 || !members[index - 1].status)" class="waitlist-divider">
@@ -211,10 +227,38 @@ function handleRemove(member, index) {
 }
 
 .gender-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
   margin: -4px 2px 8px;
+}
+
+.gender-summary-count {
+  margin: 0;
   color: #8f95b2;
   font-size: 14px;
   line-height: 1.4;
+}
+
+.gender-needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gender-need {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--primary-100);
+  color: var(--neutral-700);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .activity-member-list {
