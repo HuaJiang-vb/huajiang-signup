@@ -311,6 +311,12 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   width: 176px;
 }
 
+/* 每週最新球局與即將到來的球局 CTA 用金黃色；季打頁維持主色綠。需排在節慶主題之前，讓主題色能覆蓋。 */
+.hero-latest .cta:not(.cta-disabled),
+.hero-upcoming .cta:not(.cta-disabled) {
+  background: var(--secondary-600);
+}
+
 .theme-xmas .cta:not(.cta-disabled) {
   background: #d5a262;
 }
