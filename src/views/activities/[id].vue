@@ -356,8 +356,9 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
 .hero {
   position: relative;
   background: transparent;
-  padding: 50px 16px 92px;
-  min-height: 191px;
+  /* 標題在 Logo 下緣（42px）與摘要卡上緣（min-height − 88px）之間上下置中。 */
+  padding: 60px 16px 92px;
+  min-height: 199px;
   overflow: hidden;
 }
 
@@ -374,11 +375,12 @@ const heroCatImage = computed(() => import.meta.env.BASE_URL + (activity.pageThe
   z-index: 1;
 }
 
+/* 貓咪上緣與導覽列的「管理」按鈕（下緣約 42.5px）至少留 4px；調整大小或頁首高度時要一起確認。 */
 .hero-cat {
   position: absolute;
   right: 18px;
-  bottom: 59px;
-  width: 128px;
+  bottom: 55px;
+  width: 144px;
   height: auto;
   z-index: 1;
   pointer-events: none;
