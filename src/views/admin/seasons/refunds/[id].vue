@@ -58,6 +58,7 @@ const membersWithLeave = computed(() => {
     members.push({
       userId: registration.user_id,
       displayName: registration.display_name || '—',
+      pictureUrl: registration.picture_url || null,
       leaveCount: leaveDates.length,
       refundAmount: seasonLeaveRefundAmount(plan, activity.value, leaveDates),
       formattedDates,
@@ -70,6 +71,13 @@ const totalRefund = computed(() => membersWithLeave.value.reduce((sum, m) => sum
 
 function avatarChar(name) {
   return name ? name.charAt(0) : '?'
+}
+
+// 大頭貼載入失敗（例如 LINE 圖片網址過期）時退回顯示姓名第一個字。
+const failedAvatarUserIds = ref(new Set())
+
+function hasAvatarImage(member) {
+  return Boolean(member.pictureUrl) && !failedAvatarUserIds.value.has(member.userId)
 }
 
 async function loadRefundDetail() {
@@ -105,7 +113,10 @@ onMounted(loadRefundDetail)
 
       <div v-if="membersWithLeave.length > 0" class="member-list">
         <div v-for="m in membersWithLeave" :key="m.userId" class="member-row">
-          <div class="m-avatar">{{ avatarChar(m.displayName) }}</div>
+          <div class="m-avatar">
+            <img v-if="hasAvatarImage(m)" :src="m.pictureUrl" alt="" @error="failedAvatarUserIds.add(m.userId)" />
+            <template v-else>{{ avatarChar(m.displayName) }}</template>
+          </div>
           <div class="m-info">
             <div class="m-name">{{ m.displayName }}</div>
             <div class="m-dates">
@@ -195,6 +206,13 @@ onMounted(loadRefundDetail)
   font-size: 14px;
   font-weight: 500;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.m-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .m-info {
