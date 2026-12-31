@@ -48,7 +48,9 @@ export async function deliverNotifications(supabase: SupabaseClient, kind: strin
     } catch (error) {
       const status = error instanceof LinePushError ? error.status : null
       const terminal = status !== null && status >= 400 && status < 500 && status !== 429
-      const lastError = status === null ? 'delivery_unconfirmed' : `line_push_${status}`
+      // LINE 的 400 回應會說明是收件對象還是訊息內容有問題，一併記下方便排查。
+      const detail = error instanceof LinePushError && error.responseBody ? `: ${error.responseBody.slice(0, 300)}` : ''
+      const lastError = status === null ? 'delivery_unconfirmed' : `line_push_${status}${detail}`
       console.error('Scheduled LINE push failed', { kind, eventKey: data.event_key, attempt: data.attempts, lastError })
       patch = terminal ? { failed_at: new Date().toISOString(), payload: null, last_error: lastError } : { last_error: lastError }
     }
